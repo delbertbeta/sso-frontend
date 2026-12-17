@@ -3,6 +3,7 @@ import Login from '$pages/auth/Login.vue';
 import Register from '$pages/auth/Register.vue';
 import Dashboard from '$pages/admin/Dashboard.vue';
 import User from '$pages/admin/User.vue';
+import Security from '$pages/admin/Security.vue';
 import LoginLayout from '$layouts/LoginLayout.vue';
 import IndexLayout from '$layouts/DefaultLayout.vue';
 import Developer from '$pages/admin/developer/Developer.vue';
@@ -28,6 +29,7 @@ export const routes: RouteRecordRaw[] = [
     children: [
       { path: '', name: 'Dashboard', component: Dashboard },
       { path: 'user', name: RouteName.User, component: User },
+      { path: 'security', name: RouteName.Security, component: Security },
       { path: 'developer', name: RouteName.Developer, component: Developer },
       {
         path: 'developer/app/edit/:appId',

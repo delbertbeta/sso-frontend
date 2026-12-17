@@ -3,6 +3,7 @@ export enum RouteName {
   Login = 'login',
   Register = 'register',
   User = 'user',
+  Security = 'security',
   Developer = 'develop',
   AppEdit = 'app_edit',
   Error = 'error',
