@@ -66,7 +66,7 @@ export function ApiKeysTab() {
   const [revokingId, setRevokingId] = useState<number | null>(null);
 
   const apiOrigin = API_END_POINT || window.location.origin;
-  const openApiSpecUrl = `${apiOrigin}/openapi/v1/openapi.json`;
+  const openApiSpecUrl = `${apiOrigin}/api/openapi/v1/openapi.json`;
 
   const loadKeys = useCallback(async () => {
     setLoading(true);
@@ -158,7 +158,7 @@ export function ApiKeysTab() {
   };
 
   const curlExample = createdKey?.secret_key
-    ? `curl -u "${createdKey.access_key}:${createdKey.secret_key}" "${apiOrigin}/openapi/v1/applications"`
+    ? `curl -u "${createdKey.access_key}:${createdKey.secret_key}" "${apiOrigin}/api/openapi/v1/applications"`
     : '';
 
   return (
