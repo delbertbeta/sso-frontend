@@ -1,6 +1,8 @@
-import { LocationQuery, LocationQueryRaw } from 'vue-router';
 import { isIP } from 'is-ip';
-import { isArray } from 'lodash-es';
+
+export type QueryInput =
+  | URLSearchParams
+  | Record<string, string | null | undefined | Array<string | null | undefined>>;
 
 function getMainDomain(domain: string) {
   if (isIP(domain)) {
@@ -9,10 +11,17 @@ function getMainDomain(domain: string) {
   return domain.split('.').reverse().splice(0, 2).reverse().join('.');
 }
 
-export function processRedirectQuery(query: LocationQuery) {
-  const redirectUrl = isArray(query.redirect_url)
-    ? query.redirect_url[0]
-    : query.redirect_url;
+function extractRedirectUrl(query: QueryInput): string | null {
+  if (query instanceof URLSearchParams) {
+    return query.get('redirect_url');
+  }
+  const raw = query.redirect_url;
+  const val = Array.isArray(raw) ? raw[0] : raw;
+  return val ?? null;
+}
+
+export function processRedirectQuery(query: QueryInput): boolean {
+  const redirectUrl = extractRedirectUrl(query);
   try {
     if (!redirectUrl) {
       return false;
@@ -31,15 +40,13 @@ export function processRedirectQuery(query: LocationQuery) {
   }
 }
 
-export function getLoginRedirectQuery(query: LocationQuery): LocationQueryRaw {
-  const redirectUrl = isArray(query.redirect_url)
-    ? query.redirect_url[0]
-    : query.redirect_url;
-
+export function getLoginRedirectQuery(
+  query: QueryInput
+): Record<string, string> {
+  const redirectUrl = extractRedirectUrl(query);
   if (!redirectUrl) {
     return {};
   }
-
   return {
     redirect_url: redirectUrl,
   };

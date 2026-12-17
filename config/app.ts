@@ -18,13 +18,13 @@ const appConfigMap: Record<AppEnv, AppConfig> = {
     port: 3001,
     hmrPort: 3001,
     clientPort: 3001,
-    apiEndPoint: 'https://sso-staging-api.delbertbeta.life',
+    apiEndPoint: '',
   },
   prod: {
     port: 3001,
     hmrPort: 3001,
     clientPort: 3001,
-    apiEndPoint: 'https://sso-api.delbertbeta.life',
+    apiEndPoint: '',
   },
 };
 

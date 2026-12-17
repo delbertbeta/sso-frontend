@@ -1,88 +1,29 @@
 {
   "compilerOptions": {
-    "target": "esnext",
-    "module": "esnext",
-    "moduleResolution": "node",
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
     "strict": true,
-    "jsx": "preserve",
-    "sourceMap": true,
-    "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "lib": [
-      "esnext",
-      "dom"
-    ],
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "$router/*": [
-        "./src/router/*"
-      ],
-      "$router": [
-        "./src/router"
-      ],
-      "$pages": [
-        "./src/pages"
-      ],
-      "$pages/*": [
-        "./src/pages/*"
-      ],
-      "$components/*": [
-        "./src/components/*"
-      ],
-      "$components": [
-        "./src/components"
-      ],
-      "$assets/*": [
-        "./src/components/*"
-      ],
-      "$assets": [
-        "./src/components"
-      ],
-      "$api/*": [
-        "./src/api/*"
-      ],
-      "$api": [
-        "./src/api"
-      ],
-      "$utils/*": [
-        "./src/utils/*"
-      ],
-      "$utils": [
-        "./src/utils"
-      ],
-      "$layouts/*": [
-        "./src/layouts/*"
-      ],
-      "$layouts": [
-        "./src/layouts"
-      ],
-      "$typings/*": [
-        "./src/typings/*"
-      ],
-      "$typings": [
-        "./src/typings"
-      ],
-      "$store/*": [
-        "./src/store/*"
-      ],
-      "$store": [
-        "./src/store"
-      ],
-      "$constants": [
-        "./src/constants"
-      ],
-      "$constants/*": [
-        "./src/constants/*"
-      ],
-    },
+      "@/*": ["./src/*"],
+      "$api/*": ["./src/api/*"],
+      "$api": ["./src/api"],
+      "$utils/*": ["./src/utils/*"],
+      "$utils": ["./src/utils"],
+      "$typings/*": ["./src/typings/*"],
+      "$typings": ["./src/typings"]
+    }
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.d.ts",
-    "src/**/*.tsx",
-    "src/**/*.vue",
-    "node_modules/tdesign-vue-next/global.d.ts"
-  ]
+  "include": ["src", "vite.config.ts", "config"]
 }
