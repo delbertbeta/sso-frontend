@@ -10,6 +10,33 @@ import { apiUrl } from './url';
 import { PostImageRes } from '$typings/image';
 import { AppListRes, AppWithSecrets, CreateAppSecretRes } from '$typings/app';
 
+export interface LoginResData {
+  requires_2fa?: boolean;
+  mfa_token?: string;
+  methods?: string[];
+}
+
+export interface PasskeyItem {
+  id: number;
+  name: string;
+  created_at: string;
+  last_used_at: string | null;
+}
+
+export interface UserMFAStatus {
+  totp_enabled: boolean;
+  recovery_codes_remaining: number;
+  passkeys: PasskeyItem[];
+}
+
+export interface OidcClientInfo {
+  id: string;
+  name: string;
+  icon_url?: string;
+  description?: string;
+  homepage_url: string;
+}
+
 const decorateResponse = async <O, E>(res: Response) => {
   const resObj = await res.json();
   if (resObj.code === 0) {
@@ -53,6 +80,19 @@ const patch = async <O, E>(url: string, data: any) => {
   return decorateResponse<O, E>(res);
 };
 
+const del = async <O, E>(url: string, data?: any) => {
+  const res = await fetch(url, {
+    method: 'DELETE',
+    mode: 'cors',
+    redirect: 'follow',
+    credentials: 'include',
+    body: data !== undefined ? JSON.stringify(data) : undefined,
+    headers:
+      data !== undefined ? { 'content-type': 'application/json' } : undefined,
+  });
+  return decorateResponse<O, E>(res);
+};
+
 const get = async <O, E>(url: string) => {
   const res = await fetch(url, {
     method: 'GET',
@@ -72,7 +112,48 @@ export const submitRegister = (form: any) => {
 };
 
 export const submitLogin = (form: any) => {
-  return post<OkResponse<{}>, ErrResponse>(apiUrl.auth.login, form);
+  return post<OkResponse<LoginResData>, ErrResponse>(apiUrl.auth.login, form);
+};
+
+export const submitLogin2faTotp = (mfa_token: string, code: string) => {
+  return post<OkResponse<{}>, ErrResponse>(apiUrl.auth.login2faTotp, {
+    mfa_token,
+    code,
+  });
+};
+
+export const beginLogin2faPasskey = (mfa_token: string) => {
+  return post<
+    OkResponse<{ challenge_token: string; options: any }>,
+    ErrResponse
+  >(apiUrl.auth.login2faPasskeyBegin, { mfa_token });
+};
+
+export const finishLogin2faPasskey = (
+  challenge_token: string,
+  credential: any
+) => {
+  return post<OkResponse<{}>, ErrResponse>(apiUrl.auth.login2faPasskeyFinish, {
+    challenge_token,
+    credential,
+  });
+};
+
+export const beginPasskeyLogin = () => {
+  return post<
+    OkResponse<{ challenge_token: string; options: any }>,
+    ErrResponse
+  >(apiUrl.auth.passkeyLoginBegin, {});
+};
+
+export const finishPasskeyLogin = (
+  challenge_token: string,
+  credential: any
+) => {
+  return post<OkResponse<{}>, ErrResponse>(apiUrl.auth.passkeyLoginFinish, {
+    challenge_token,
+    credential,
+  });
 };
 
 export const logout = () => {
@@ -85,6 +166,57 @@ export const getSelfInfo = () => {
 
 export const patchSelfInfo = (form: any) => {
   return patch<OkResponse<{}>, ErrResponse>(apiUrl.user.self, form);
+};
+
+export const getUserMFA = () => {
+  return get<OkResponse<UserMFAStatus>, ErrResponse>(apiUrl.user.mfa);
+};
+
+export const setupTotp = () => {
+  return post<OkResponse<{ secret: string; otpauth_url: string }>, ErrResponse>(
+    apiUrl.user.totpSetup,
+    {}
+  );
+};
+
+export const confirmTotp = (code: string) => {
+  return post<OkResponse<{ recovery_codes: string[] }>, ErrResponse>(
+    apiUrl.user.totpConfirm,
+    { code }
+  );
+};
+
+export const regenerateRecoveryCodes = (code: string) => {
+  return post<OkResponse<{ recovery_codes: string[] }>, ErrResponse>(
+    apiUrl.user.totpRecoveryCodes,
+    { code }
+  );
+};
+
+export const disableTotp = (code: string) => {
+  return del<OkResponse<{}>, ErrResponse>(apiUrl.user.totp, { code });
+};
+
+export const beginPasskeyRegister = () => {
+  return post<
+    OkResponse<{ challenge_token: string; options: any }>,
+    ErrResponse
+  >(apiUrl.user.passkeyRegisterBegin, {});
+};
+
+export const finishPasskeyRegister = (
+  challenge_token: string,
+  name: string,
+  credential: any
+) => {
+  return post<OkResponse<{ passkey: PasskeyItem }>, ErrResponse>(
+    apiUrl.user.passkeyRegisterFinish,
+    { challenge_token, name, credential }
+  );
+};
+
+export const deletePasskey = (id: number) => {
+  return del<OkResponse<{}>, ErrResponse>(`${apiUrl.user.passkey}/${id}`);
 };
 
 export const postImage = (extension: string) => {
@@ -130,6 +262,12 @@ export const getAppSecrets = (applicationId: string) => {
     OkResponse<Pick<AppWithSecrets, 'application_secrets'>>,
     ErrResponse
   >(`${apiUrl.application}/${applicationId}/secrets`);
+};
+
+export const getOidcClient = (clientId: string) => {
+  return get<OkResponse<OidcClientInfo>, ErrResponse>(
+    `${apiUrl.oidc.client}/${clientId}`
+  );
 };
 
 export const authorizeOidc = (form: any) => {
