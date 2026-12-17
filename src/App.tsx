@@ -22,7 +22,11 @@ import { AccountLayout } from '@/pages/account/AccountLayout';
 import { ProfileTab } from '@/pages/account/ProfileTab';
 import { PasswordTab } from '@/pages/account/PasswordTab';
 import { MfaTab } from '@/pages/account/MfaTab';
+import { GrantsTab } from '@/pages/account/GrantsTab';
+import { ActivityTab } from '@/pages/account/ActivityTab';
+import { DeveloperLayout } from '@/pages/developer/DeveloperLayout';
 import { DeveloperPage } from '@/pages/developer/DeveloperPage';
+import { ApiKeysTab } from '@/pages/developer/ApiKeysTab';
 import { AppDetailLayout } from '@/pages/developer/AppDetailLayout';
 import { AppGeneralTab } from '@/pages/developer/AppGeneralTab';
 import { AppSecretsTab } from '@/pages/developer/AppSecretsTab';
@@ -75,9 +79,14 @@ export default function App() {
                     <Route path="profile" element={<ProfileTab />} />
                     <Route path="password" element={<PasswordTab />} />
                     <Route path="mfa" element={<MfaTab />} />
+                    <Route path="grants" element={<GrantsTab />} />
+                    <Route path="activity" element={<ActivityTab />} />
                   </Route>
 
-                  <Route path="developer" element={<DeveloperPage />} />
+                  <Route path="developer" element={<DeveloperLayout />}>
+                    <Route index element={<DeveloperPage />} />
+                    <Route path="keys" element={<ApiKeysTab />} />
+                  </Route>
 
                   <Route
                     path="developer/apps/:appId"

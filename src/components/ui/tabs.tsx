@@ -6,6 +6,7 @@ export interface TabItem {
   id: string;
   label: string;
   to?: string;
+  end?: boolean;
   icon?: React.ReactNode;
   badge?: string | number;
 }
@@ -16,12 +17,12 @@ const TAB_SPRING = {
   bounce: 0.14,
 };
 
-function isRouteActive(pathname: string, to?: string): boolean {
+function isRouteActive(pathname: string, to?: string, end?: boolean): boolean {
   if (!to) return false;
   const targetPath = to.split('?')[0].replace(/\/+$/, '') || '/';
   const currentPath = pathname.replace(/\/+$/, '') || '/';
   if (currentPath === targetPath) return true;
-  if (targetPath !== '/' && currentPath.startsWith(`${targetPath}/`)) {
+  if (!end && targetPath !== '/' && currentPath.startsWith(`${targetPath}/`)) {
     return true;
   }
   return false;
@@ -56,7 +57,7 @@ export function RouteTabs({
       )}
     >
       {items.map((item) => {
-        const active = isRouteActive(pathname, item.to);
+        const active = isRouteActive(pathname, item.to, item.end);
         return (
           <Link
             key={item.id}

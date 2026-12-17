@@ -89,16 +89,43 @@ export function DeveloperPage() {
   }, [apps, search]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            开发者中心
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            创建并管理接入 PrimeSSO 的 OIDC 客户端应用与凭据。
-          </p>
-        </div>
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        {!loading && apps.length > 0 ? (
+          <div className="flex flex-1 flex-wrap items-center gap-3">
+            <div className="relative w-full sm:max-w-sm">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="搜索应用名称、描述或 Client ID..."
+                aria-label="搜索应用"
+                className="pl-9 pr-8 shadow-xs"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label="清除搜索"
+                  className="pressable absolute top-1/2 right-1.5 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                >
+                  <X className="h-3.5 w-3.5" strokeWidth={1.75} />
+                </button>
+              )}
+            </div>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {search.trim()
+                ? `匹配 ${filteredApps.length} / ${apps.length}`
+                : `共 ${apps.length} 个应用`}
+            </span>
+          </div>
+        ) : (
+          <div />
+        )}
 
         <Button
           onClick={() => setCreateOpen(true)}
@@ -108,41 +135,6 @@ export function DeveloperPage() {
           新建应用
         </Button>
       </div>
-
-      {!loading && apps.length > 0 && (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full sm:max-w-sm">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="搜索应用名称、描述或 Client ID..."
-              aria-label="搜索应用"
-              className="pl-9 pr-8 shadow-xs"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                aria-label="清除搜索"
-                className="pressable absolute top-1/2 right-1.5 inline-flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-              >
-                <X className="h-3.5 w-3.5" strokeWidth={1.75} />
-              </button>
-            )}
-          </div>
-
-          <span className="inline-flex w-fit items-center rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs font-medium tabular-nums text-muted-foreground">
-            {search.trim()
-              ? `匹配 ${filteredApps.length} / ${apps.length} 个应用`
-              : `共 ${apps.length} 个应用`}
-          </span>
-        </div>
-      )}
 
       {loading ? (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

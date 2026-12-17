@@ -37,6 +37,60 @@ export interface OidcClientInfo {
   homepage_url: string;
 }
 
+export interface UserGrantItem {
+  app_id: string;
+  app_name: string;
+  icon_url: string | null;
+  homepage_url: string;
+  description: string;
+  scopes: string[];
+  active_token_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AuditLogItem {
+  id: number;
+  event_type: string;
+  status: 'success' | 'failed' | string;
+  method: string;
+  app_id: string | null;
+  app_name: string | null;
+  ip: string;
+  user_agent: string;
+  detail: string | null;
+  created_at: string;
+}
+
+export interface ActivityStats {
+  logins_30d: number;
+  failed_30d: number;
+  last_login_at: string | null;
+  last_login_method: string | null;
+  last_login_ip: string | null;
+}
+
+export interface UserActivityRes {
+  items: AuditLogItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  stats: ActivityStats;
+}
+
+export interface UserApiKeyItem {
+  id: number;
+  name: string;
+  access_key: string;
+  secret_key?: string;
+  scopes: string[];
+  status: 'active' | 'expired' | 'revoked';
+  expires_at: string | null;
+  last_used_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
 const decorateResponse = async <O, E>(res: Response) => {
   const resObj = await res.json();
   if (resObj.code === 0) {
@@ -283,4 +337,52 @@ export const authorizeOidc = (form: any) => {
     apiUrl.oidc.authorize,
     form
   );
+};
+
+export const getUserGrants = () => {
+  return get<OkResponse<{ grants: UserGrantItem[] }>, ErrResponse>(
+    apiUrl.user.grants
+  );
+};
+
+export const revokeUserGrant = (appId: string) => {
+  return del<OkResponse<{}>, ErrResponse>(
+    `${apiUrl.user.grants}/${encodeURIComponent(appId)}`
+  );
+};
+
+export const getUserActivity = (params?: {
+  category?: string;
+  page?: number;
+  page_size?: number;
+}) => {
+  const sp = new URLSearchParams();
+  if (params?.category) sp.set('category', params.category);
+  if (params?.page) sp.set('page', String(params.page));
+  if (params?.page_size) sp.set('page_size', String(params.page_size));
+  const qs = sp.toString();
+  return get<OkResponse<UserActivityRes>, ErrResponse>(
+    qs ? `${apiUrl.user.activity}?${qs}` : apiUrl.user.activity
+  );
+};
+
+export const getUserApiKeys = () => {
+  return get<OkResponse<{ api_keys: UserApiKeyItem[] }>, ErrResponse>(
+    apiUrl.user.apiKeys
+  );
+};
+
+export const createUserApiKey = (data: {
+  name: string;
+  scopes: string[];
+  expires_in_days?: number;
+}) => {
+  return post<OkResponse<{ api_key: UserApiKeyItem }>, ErrResponse>(
+    apiUrl.user.apiKeys,
+    data
+  );
+};
+
+export const revokeUserApiKey = (id: number) => {
+  return del<OkResponse<{}>, ErrResponse>(`${apiUrl.user.apiKeys}/${id}`);
 };

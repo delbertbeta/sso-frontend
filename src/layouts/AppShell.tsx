@@ -85,7 +85,19 @@ function getBreadcrumbs(pathname: string): BreadcrumbSegment[] {
     if (pathname.startsWith('/account/mfa')) {
       return [parent, { label: '两步验证与 Passkey' }];
     }
+    if (pathname.startsWith('/account/grants')) {
+      return [parent, { label: '已授权应用' }];
+    }
+    if (pathname.startsWith('/account/activity')) {
+      return [parent, { label: '登录日志' }];
+    }
     return [parent, { label: '个人资料' }];
+  }
+  if (pathname.startsWith('/developer/keys')) {
+    return [
+      { label: '开发者中心', to: '/developer' },
+      { label: 'API 密钥' },
+    ];
   }
   if (pathname.startsWith('/developer/apps/')) {
     const parent: BreadcrumbSegment = {

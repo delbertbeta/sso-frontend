@@ -1,5 +1,11 @@
 import { Outlet } from 'react-router-dom';
-import { KeyRound, ShieldCheck, User } from 'lucide-react';
+import {
+  Activity,
+  AppWindow,
+  KeyRound,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
 import { RouteTabs, type TabItem } from '@/components/ui/tabs';
 
 const ACCOUNT_TABS: TabItem[] = [
@@ -17,9 +23,21 @@ const ACCOUNT_TABS: TabItem[] = [
   },
   {
     id: 'mfa',
-    label: '两步验证与 Passkey',
+    label: '两步验证',
     to: '/account/mfa',
     icon: <ShieldCheck className="h-4 w-4" />,
+  },
+  {
+    id: 'grants',
+    label: '已授权应用',
+    to: '/account/grants',
+    icon: <AppWindow className="h-4 w-4" />,
+  },
+  {
+    id: 'activity',
+    label: '登录日志',
+    to: '/account/activity',
+    icon: <Activity className="h-4 w-4" />,
   },
 ];
 
@@ -31,7 +49,7 @@ export function AccountLayout() {
           账户与安全
         </h1>
         <p className="text-sm text-muted-foreground">
-          管理你的个人身份信息、登录凭据与多因素认证保护。
+          管理个人身份信息、多因素认证、应用授权与登录日志。
         </p>
       </div>
 
