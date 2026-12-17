@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -108,8 +108,8 @@ function getBreadcrumbs(pathname: string): BreadcrumbSegment[] {
 
 function AppShellSkeleton() {
   return (
-    <div className="flex min-h-dvh bg-sidebar text-foreground">
-      <aside className="hidden w-60 shrink-0 bg-sidebar lg:flex lg:flex-col">
+    <div className="flex min-h-dvh bg-sidebar text-foreground lg:h-dvh lg:overflow-hidden">
+      <aside className="hidden w-60 shrink-0 bg-sidebar lg:flex lg:h-full lg:flex-col">
         <div className="flex h-14 items-center px-4">
           <Skeleton className="h-6 w-28" />
         </div>
@@ -120,37 +120,39 @@ function AppShellSkeleton() {
           <Skeleton className="h-9 w-full rounded-lg" />
         </div>
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col bg-background lg:my-2 lg:mr-2 lg:overflow-clip lg:rounded-2xl lg:border lg:border-border lg:shadow-xs">
-        <header className="flex h-14 items-center justify-between border-b border-border bg-background/80 px-4 sm:px-6 lg:px-8">
+      <div className="flex min-w-0 flex-1 flex-col bg-background lg:my-2 lg:mr-2 lg:h-[calc(100dvh-1rem)] lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border lg:shadow-xs">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-background/80 px-4 sm:px-6 lg:px-8">
           <Skeleton className="h-5 w-36" />
           <div className="flex items-center gap-2.5">
             <Skeleton className="h-8 w-8 rounded-lg" />
             <Skeleton className="h-8 w-8 rounded-full" />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <div className="space-y-6">
-            <div className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6">
-              <div className="flex items-center gap-4">
-                <Skeleton className="h-12 w-12 rounded-full" />
-                <div className="space-y-2">
-                  <Skeleton className="h-6 w-44" />
-                  <Skeleton className="h-4 w-64" />
+        <div className="flex flex-1 flex-col lg:min-h-0 lg:overflow-y-auto">
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card p-6">
+                <div className="flex items-center gap-4">
+                  <Skeleton className="h-12 w-12 rounded-full" />
+                  <div className="space-y-2">
+                    <Skeleton className="h-6 w-44" />
+                    <Skeleton className="h-4 w-64" />
+                  </div>
                 </div>
+                <Skeleton className="hidden h-16 w-16 rounded-full sm:block" />
               </div>
-              <Skeleton className="hidden h-16 w-16 rounded-full sm:block" />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <Skeleton className="h-36 rounded-xl" />
+                <Skeleton className="h-36 rounded-xl" />
+                <Skeleton className="h-36 rounded-xl" />
+              </div>
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+                <Skeleton className="h-56 rounded-xl lg:col-span-3" />
+                <Skeleton className="h-56 rounded-xl lg:col-span-2" />
+              </div>
             </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <Skeleton className="h-36 rounded-xl" />
-              <Skeleton className="h-36 rounded-xl" />
-              <Skeleton className="h-36 rounded-xl" />
-            </div>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-              <Skeleton className="h-56 rounded-xl lg:col-span-3" />
-              <Skeleton className="h-56 rounded-xl lg:col-span-2" />
-            </div>
-          </div>
-        </main>
+          </main>
+        </div>
       </div>
     </div>
   );
@@ -164,6 +166,7 @@ export function AppShell() {
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     void refreshUser();
@@ -171,6 +174,7 @@ export function AppShell() {
 
   useEffect(() => {
     setMobileOpen(false);
+    scrollContainerRef.current?.scrollTo({ top: 0 });
   }, [location.pathname]);
 
   useEffect(() => {
@@ -197,11 +201,11 @@ export function AppShell() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="flex min-h-dvh bg-sidebar text-foreground">
+    <div className="flex min-h-dvh bg-sidebar text-foreground lg:h-dvh lg:overflow-hidden">
       {/* Desktop collapsible inset sidebar */}
       <aside
         className={cn(
-          'sticky top-0 hidden h-dvh shrink-0 flex-col bg-sidebar transition-[width] duration-200 ease-[var(--ease-out)] lg:flex',
+          'hidden h-full shrink-0 flex-col bg-sidebar transition-[width] duration-200 ease-[var(--ease-out)] lg:flex',
           collapsed ? 'w-16' : 'w-60'
         )}
       >
@@ -425,9 +429,9 @@ export function AppShell() {
         )}
       </AnimatePresence>
 
-      {/* Elevated Inset Main Panel */}
-      <div className="flex min-w-0 flex-1 flex-col bg-background lg:my-2 lg:mr-2 lg:overflow-clip lg:rounded-2xl lg:border lg:border-border lg:shadow-xs">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+      {/* Elevated Inset Main Panel — stays an intact floating card with internal scroll on desktop */}
+      <div className="flex min-w-0 flex-1 flex-col bg-background lg:my-2 lg:mr-2 lg:h-[calc(100dvh-1rem)] lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border lg:shadow-xs">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:static lg:bg-background lg:px-8 lg:backdrop-blur-none">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -541,13 +545,18 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <Outlet />
-        </main>
+        <div
+          ref={scrollContainerRef}
+          className="flex flex-1 flex-col lg:min-h-0 lg:overflow-y-auto"
+        >
+          <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+            <Outlet />
+          </main>
 
-        <footer className="border-t border-border/60 py-5 text-center text-xs text-muted-foreground">
-          © 2022–{currentYear} Delbert · PrimeSSO
-        </footer>
+          <footer className="border-t border-border/60 py-5 text-center text-xs text-muted-foreground">
+            © 2022–{currentYear} Delbert · PrimeSSO
+          </footer>
+        </div>
       </div>
     </div>
   );

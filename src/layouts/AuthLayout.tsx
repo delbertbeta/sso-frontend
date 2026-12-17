@@ -11,17 +11,10 @@ import {
 
 import { AnimatedBeam } from '@/components/magicui/animated-beam';
 import { AnimatedGridPattern } from '@/components/magicui/animated-grid-pattern';
-import { AnimatedShinyText } from '@/components/magicui/animated-shiny-text';
 import { AnimatedThemeToggler } from '@/components/magicui/animated-theme-toggler';
 import { BlurFade } from '@/components/magicui/blur-fade';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { RouteTabs } from '@/components/ui/tabs';
-
-const CAPABILITY_TAGS = [
-  'RSA 端到端加密',
-  'WebAuthn 无密通行',
-  '标准 OIDC 协议',
-] as const;
 
 export function AuthLayout() {
   const location = useLocation();
@@ -42,118 +35,103 @@ export function AuthLayout() {
 
   return (
     <div className="min-h-dvh bg-background text-foreground lg:grid lg:grid-cols-12">
-      {/* Left Showcase Panel (Desktop) */}
+      {/* Left Showcase Panel (Desktop) — Visual-first, zero text clutter */}
       <aside className="relative hidden overflow-hidden border-r border-border bg-zinc-950 text-zinc-50 lg:col-span-6 lg:flex xl:col-span-7">
         <div className="dark relative flex h-full w-full flex-col justify-between p-10 xl:p-12">
-          {/* Ambient radial glow + Animated Grid Pattern */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_50%_at_50%_-8%,rgba(255,255,255,0.09),transparent_70%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_45%,rgba(255,255,255,0.06),transparent_70%)]"
           />
           <AnimatedGridPattern
-            numSquares={28}
-            maxOpacity={0.14}
-            duration={4}
-            className="fill-zinc-400/20 stroke-zinc-400/15 [mask-image:radial-gradient(620px_circle_at_center,white,transparent)]"
+            numSquares={24}
+            maxOpacity={0.12}
+            duration={4.2}
+            className="fill-zinc-400/20 stroke-zinc-400/15 [mask-image:radial-gradient(560px_circle_at_center,white,transparent)]"
           />
 
           {/* Top Brand */}
-          <div className="relative z-10 flex items-center justify-between">
+          <div className="relative z-10 flex items-center">
             <BrandMark />
-            <span className="font-mono text-[11px] tracking-wider text-zinc-500 uppercase">
-              Identity Hub
-            </span>
           </div>
 
-          {/* Centerpiece */}
-          <div className="relative z-10 mx-auto my-auto w-full max-w-[540px] py-8">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1 text-xs backdrop-blur-xs">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
-              <AnimatedShinyText className="text-zinc-300">
-                统一身份认证 · OIDC / Passkey
-              </AnimatedShinyText>
-            </div>
-
-            <h2 className="mt-5 text-3xl font-semibold tracking-tight text-white xl:text-4xl">
-              一次验证，安全通行全部应用
-            </h2>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-zinc-400 xl:text-[15px]">
-              基于标准 OIDC 协议与 WebAuthn 无密通行，在统一入口守护每一次身份授权。
-            </p>
-
-            {/* Live Interactive AnimatedBeam Identity Hub Card */}
+          {/* Centerpiece: Self-explanatory Identity Hub */}
+          <div className="relative z-10 mx-auto my-auto w-full max-w-[560px]">
             <div
               ref={hubContainerRef}
-              className="relative mt-8 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/60 px-6 py-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_24px_48px_-24px_rgba(0,0,0,0.85)] backdrop-blur-md"
+              className="relative px-4 py-10 sm:px-6"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
-              />
-
-              <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-6">
-                {/* Left Nodes: Connected Applications */}
-                <div className="flex flex-col items-end gap-5">
+              <div className="relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-8">
+                {/* Left Nodes: Applications */}
+                <div className="flex flex-col items-end gap-7">
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-medium text-zinc-300">
-                      Web 应用
+                    <span className="text-xs font-medium text-zinc-400">
+                      Web
                     </span>
                     <div
                       ref={webAppRef}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-zinc-950 text-zinc-200 shadow-sm"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-zinc-900/90 text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                     >
-                      <Globe className="h-4 w-4" strokeWidth={1.75} />
+                      <Globe className="h-[18px] w-[18px]" strokeWidth={1.75} />
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-medium text-zinc-300">
-                      管理后台
+                    <span className="text-xs font-medium text-zinc-400">
+                      Console
                     </span>
                     <div
                       ref={adminRef}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-zinc-950 text-zinc-200 shadow-sm"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-zinc-900/90 text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                     >
-                      <LayoutGrid className="h-4 w-4" strokeWidth={1.75} />
+                      <LayoutGrid
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={1.75}
+                      />
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-medium text-zinc-300">
-                      开放平台
+                    <span className="text-xs font-medium text-zinc-400">
+                      OIDC
                     </span>
                     <div
                       ref={openApiRef}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-zinc-950 text-zinc-200 shadow-sm"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-zinc-900/90 text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                     >
-                      <Terminal className="h-4 w-4" strokeWidth={1.75} />
+                      <Terminal
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={1.75}
+                      />
                     </div>
                   </div>
                 </div>
 
                 {/* Center Hub: PrimeSSO */}
-                <div className="flex flex-col items-center gap-2.5">
+                <div className="flex flex-col items-center gap-3">
                   <div
                     ref={hubRef}
-                    className="flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-zinc-950 text-white ring-4 ring-white/[0.05] shadow-[0_0_32px_-4px_rgba(255,255,255,0.22)]"
+                    className="flex h-20 w-20 items-center justify-center rounded-3xl border border-white/20 bg-zinc-900 text-white ring-8 ring-white/[0.03] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_0_48px_-10px_rgba(255,255,255,0.22)]"
                   >
-                    <ShieldCheck className="h-7 w-7" strokeWidth={1.75} />
+                    <ShieldCheck className="h-8 w-8" strokeWidth={1.75} />
                   </div>
-                  <span className="font-mono text-[11px] font-medium tracking-wide text-zinc-300">
+                  <span className="font-mono text-xs font-medium tracking-tight text-zinc-300">
                     PrimeSSO
                   </span>
                 </div>
 
-                {/* Right Nodes: Verification Factors */}
-                <div className="flex flex-col items-start gap-8">
+                {/* Right Nodes: Credentials */}
+                <div className="flex flex-col items-start gap-11">
                   <div className="flex items-center gap-3">
                     <div
                       ref={passkeyRef}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-emerald-400/25 bg-zinc-950 text-emerald-300 shadow-sm"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-emerald-400/25 bg-zinc-900/90 text-emerald-300 shadow-[inset_0_1px_0_rgba(52,211,153,0.14)]"
                     >
-                      <Fingerprint className="h-4 w-4" strokeWidth={1.75} />
+                      <Fingerprint
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={1.75}
+                      />
                     </div>
-                    <span className="text-xs font-medium text-zinc-300">
+                    <span className="text-xs font-medium text-zinc-400">
                       Passkey
                     </span>
                   </div>
@@ -161,27 +139,30 @@ export function AuthLayout() {
                   <div className="flex items-center gap-3">
                     <div
                       ref={totpRef}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-zinc-950 text-zinc-200 shadow-sm"
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/12 bg-zinc-900/90 text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                     >
-                      <KeyRound className="h-4 w-4" strokeWidth={1.75} />
+                      <KeyRound
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={1.75}
+                      />
                     </div>
-                    <span className="text-xs font-medium text-zinc-300">
-                      TOTP 令牌
+                    <span className="text-xs font-medium text-zinc-400">
+                      TOTP
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* 5 Live Animated Beams */}
+              {/* Live Animated Beams */}
               <AnimatedBeam
                 containerRef={hubContainerRef}
                 fromRef={webAppRef}
                 toRef={hubRef}
-                curvature={32}
+                curvature={40}
                 duration={3.6}
                 delay={0}
                 pathColor="#ffffff"
-                pathOpacity={0.14}
+                pathOpacity={0.12}
                 gradientStartColor="#ffffff"
                 gradientStopColor="#71717a"
               />
@@ -193,7 +174,7 @@ export function AuthLayout() {
                 duration={3.4}
                 delay={0.45}
                 pathColor="#ffffff"
-                pathOpacity={0.14}
+                pathOpacity={0.12}
                 gradientStartColor="#e4e4e7"
                 gradientStopColor="#52525b"
               />
@@ -201,11 +182,11 @@ export function AuthLayout() {
                 containerRef={hubContainerRef}
                 fromRef={openApiRef}
                 toRef={hubRef}
-                curvature={-32}
+                curvature={-40}
                 duration={3.8}
                 delay={0.9}
                 pathColor="#ffffff"
-                pathOpacity={0.14}
+                pathOpacity={0.12}
                 gradientStartColor="#ffffff"
                 gradientStopColor="#71717a"
               />
@@ -213,12 +194,12 @@ export function AuthLayout() {
                 containerRef={hubContainerRef}
                 fromRef={passkeyRef}
                 toRef={hubRef}
-                curvature={26}
+                curvature={32}
                 reverse
                 duration={3.5}
                 delay={0.25}
                 pathColor="#ffffff"
-                pathOpacity={0.14}
+                pathOpacity={0.12}
                 gradientStartColor="#34d399"
                 gradientStopColor="#e4e4e7"
               />
@@ -226,34 +207,26 @@ export function AuthLayout() {
                 containerRef={hubContainerRef}
                 fromRef={totpRef}
                 toRef={hubRef}
-                curvature={-26}
+                curvature={-32}
                 reverse
                 duration={3.9}
                 delay={0.8}
                 pathColor="#ffffff"
-                pathOpacity={0.14}
+                pathOpacity={0.12}
                 gradientStartColor="#e4e4e7"
                 gradientStopColor="#34d399"
               />
             </div>
-          </div>
 
-          {/* Bottom Capability Tags + Copyright */}
-          <div className="relative z-10 flex flex-col gap-4 border-t border-white/10 pt-6">
-            <div className="flex flex-wrap items-center gap-2">
-              {CAPABILITY_TAGS.map((tag) => (
-                <span
-                  key={tag}
-                  className="inline-flex items-center rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-zinc-300"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <p className="text-xs text-zinc-500">
-              © 2022–{year} Delbert · PrimeSSO
+            <p className="mt-2 text-center text-sm tracking-tight text-zinc-400">
+              一次验证，安全通行全部应用
             </p>
           </div>
+
+          {/* Minimal Footer */}
+          <p className="relative z-10 text-xs text-zinc-400">
+            © 2022–{year} Delbert · PrimeSSO
+          </p>
         </div>
       </aside>
 
