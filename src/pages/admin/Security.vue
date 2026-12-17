@@ -3,10 +3,22 @@
   <div class="security-wrapper" v-else>
     <div style="width: 600px">
       <div class="title-row">
-        <div style="font-weight: bold; font-size: 18px">
-          账号安全（两步验证 / Passkey）
-        </div>
+        <div style="font-weight: bold; font-size: 18px">账号安全</div>
       </div>
+
+      <t-card bordered style="margin-bottom: 16px">
+        <div class="security-row">
+          <div>
+            <div class="security-title">登录密码</div>
+            <div class="security-desc">
+              定期更换强密码有助于保护你的账号安全。
+            </div>
+          </div>
+          <t-button size="small" theme="primary" @click="openPasswordDialog"
+            >修改密码</t-button
+          >
+        </div>
+      </t-card>
 
       <t-card :loading="mfaLoading" bordered style="margin-bottom: 16px">
         <div class="security-row">
@@ -106,6 +118,38 @@
         <div v-else class="security-desc">暂未绑定 Passkey</div>
       </t-card>
     </div>
+
+    <!-- Change Password Dialog -->
+    <t-dialog
+      v-model:visible="passwordDialogVisible"
+      header="修改密码"
+      :confirm-btn="{ content: '确认修改', loading: passwordWorking }"
+      @confirm="handleChangePassword"
+    >
+      <t-form label-align="top">
+        <t-form-item label="当前密码">
+          <t-input
+            v-model="oldPassword"
+            type="password"
+            placeholder="请输入当前密码"
+          />
+        </t-form-item>
+        <t-form-item label="新密码">
+          <t-input
+            v-model="newPassword"
+            type="password"
+            placeholder="请输入新密码"
+          />
+        </t-form-item>
+        <t-form-item label="确认新密码">
+          <t-input
+            v-model="confirmNewPassword"
+            type="password"
+            placeholder="请再次输入新密码"
+          />
+        </t-form-item>
+      </t-form>
+    </t-dialog>
 
     <!-- TOTP Setup Dialog -->
     <t-dialog
@@ -209,10 +253,12 @@
 import { ref, computed, onMounted } from 'vue';
 import { useStore } from 'vuex';
 import { MessagePlugin } from 'tdesign-vue-next';
+import JSEncrypt from 'jsencrypt';
 import QRCode from 'qrcode';
 
 import { key } from '$store';
 import {
+  patchUserPassword,
   getUserMFA,
   setupTotp,
   confirmTotp,
@@ -223,6 +269,7 @@ import {
   deletePasskey,
   type UserMFAStatus,
 } from '$api/request';
+import { digestSha256, getRsaFromLocalStorage } from '$utils/crypto';
 import {
   isWebAuthnSupported,
   createPasskeyCredential,
@@ -251,6 +298,65 @@ const totpActionCode = ref<string>('');
 const passkeyDialogVisible = ref<boolean>(false);
 const newPasskeyName = ref<string>('My Passkey');
 const passkeyWorking = ref<boolean>(false);
+
+const passwordDialogVisible = ref<boolean>(false);
+const oldPassword = ref<string>('');
+const newPassword = ref<string>('');
+const confirmNewPassword = ref<string>('');
+const passwordWorking = ref<boolean>(false);
+
+const openPasswordDialog = () => {
+  oldPassword.value = '';
+  newPassword.value = '';
+  confirmNewPassword.value = '';
+  passwordDialogVisible.value = true;
+};
+
+const handleChangePassword = async () => {
+  if (!oldPassword.value || !newPassword.value) {
+    MessagePlugin.warning('请填写当前密码和新密码');
+    return;
+  }
+  if (newPassword.value !== confirmNewPassword.value) {
+    MessagePlugin.warning('两次输入的新密码不一致');
+    return;
+  }
+  if (oldPassword.value === newPassword.value) {
+    MessagePlugin.warning('新密码不能与当前密码相同');
+    return;
+  }
+  passwordWorking.value = true;
+  try {
+    const {
+      data: { token, public_key },
+    } = await getRsaFromLocalStorage();
+    const encrypt = new JSEncrypt();
+    encrypt.setPublicKey(public_key);
+
+    const encryptedOld = encrypt.encrypt(await digestSha256(oldPassword.value));
+    const encryptedNew = encrypt.encrypt(await digestSha256(newPassword.value));
+    if (!encryptedOld || !encryptedNew) {
+      MessagePlugin.error('密码加密失败，请重试');
+      return;
+    }
+
+    const res = await patchUserPassword({
+      old_password: encryptedOld,
+      new_password: encryptedNew,
+      rsa_token: token,
+    });
+    if (res.isErr) {
+      MessagePlugin.error('修改密码失败：' + res.response.msg);
+      return;
+    }
+    passwordDialogVisible.value = false;
+    MessagePlugin.success('密码修改成功');
+  } catch (e: any) {
+    MessagePlugin.error(e?.message || '修改密码失败');
+  } finally {
+    passwordWorking.value = false;
+  }
+};
 
 const fetchMFAStatus = async () => {
   mfaLoading.value = true;

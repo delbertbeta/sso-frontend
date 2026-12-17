@@ -168,6 +168,14 @@ export const patchSelfInfo = (form: any) => {
   return patch<OkResponse<{}>, ErrResponse>(apiUrl.user.self, form);
 };
 
+export const patchUserPassword = (data: {
+  old_password: string;
+  new_password: string;
+  rsa_token: string;
+}) => {
+  return patch<OkResponse<{}>, ErrResponse>(apiUrl.user.password, data);
+};
+
 export const getUserMFA = () => {
   return get<OkResponse<UserMFAStatus>, ErrResponse>(apiUrl.user.mfa);
 };

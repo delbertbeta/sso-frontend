@@ -23,6 +23,7 @@ export const apiUrl = {
   },
   user: {
     self: getFullUrl('/user'),
+    password: getFullUrl('/user/password'),
     mfa: getFullUrl('/user/mfa'),
     totpSetup: getFullUrl('/user/mfa/totp/setup'),
     totpConfirm: getFullUrl('/user/mfa/totp/confirm'),
