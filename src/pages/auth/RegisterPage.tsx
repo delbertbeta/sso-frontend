@@ -1,8 +1,9 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { CheckCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { Button } from '@/components/ui/button';
+import { ShimmerButton } from '@/components/magicui/shimmer-button';
 import {
   FieldError,
   Input,
@@ -83,6 +84,11 @@ export function RegisterPage() {
     return next;
   };
 
+  const passwordsMatch =
+    password.length > 0 &&
+    checkPassword.length > 0 &&
+    checkPassword === password;
+
   const liveMismatchError =
     checkPassword.length > 0 && checkPassword !== password
       ? '两次输入的密码不一致'
@@ -134,12 +140,12 @@ export function RegisterPage() {
 
   return (
     <div>
-      <div className="mb-5">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           创建你的账号
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          一个账号即可通行所有接入 PrimeSSO 的服务
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          一个账号即可安全通行所有接入 PrimeSSO 的服务
         </p>
       </div>
 
@@ -160,6 +166,7 @@ export function RegisterPage() {
             autoComplete="username"
             maxLength={24}
             error={Boolean(errors.username)}
+            className="h-10"
           />
           <FieldError message={errors.username} />
         </div>
@@ -180,6 +187,7 @@ export function RegisterPage() {
             autoComplete="nickname"
             maxLength={24}
             error={Boolean(errors.nickname)}
+            className="h-10"
           />
           <FieldError message={errors.nickname} />
         </div>
@@ -200,6 +208,7 @@ export function RegisterPage() {
             placeholder="name@example.com"
             autoComplete="email"
             error={Boolean(errors.email)}
+            className="h-10"
           />
           <FieldError message={errors.email} />
         </div>
@@ -219,14 +228,23 @@ export function RegisterPage() {
             placeholder="请输入密码"
             autoComplete="new-password"
             error={Boolean(errors.password)}
+            className="h-10"
           />
           <FieldError message={errors.password} />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="register-check-password" required>
-            确认密码
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="register-check-password" required>
+              确认密码
+            </Label>
+            {passwordsMatch && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2} />
+                密码已匹配
+              </span>
+            )}
+          </div>
           <PasswordInput
             id="register-check-password"
             name="checkPassword"
@@ -238,18 +256,19 @@ export function RegisterPage() {
             placeholder="请再次输入密码"
             autoComplete="new-password"
             error={Boolean(liveMismatchError)}
+            className="h-10"
           />
           <FieldError message={liveMismatchError} />
         </div>
 
-        <Button
+        <ShimmerButton
           type="submit"
           loading={submitting}
           onAnimationEnd={() => setShake(false)}
-          className={cn('mt-2 w-full', shake && 'animate-shake')}
+          className={cn('mt-2 h-10 w-full', shake && 'animate-shake')}
         >
           创建账号
-        </Button>
+        </ShimmerButton>
       </form>
     </div>
   );

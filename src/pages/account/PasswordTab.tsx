@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { KeyRound } from 'lucide-react';
+import { Check, Circle, KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { patchUserPassword } from '$api/request';
 import { encryptPasswordPair } from '$utils/crypto';
 import { BlurFade } from '@/components/magicui/blur-fade';
 import { Button } from '@/components/ui/button';
 import { FieldError, Label, PasswordInput } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 interface TouchedState {
   oldPassword: boolean;
@@ -43,6 +44,15 @@ export function PasswordTab() {
   const showNewError = (touched.newPassword || submitted) && newPasswordError;
   const showConfirmError =
     (touched.confirmNewPassword || submitted) && confirmNewPasswordError;
+
+  const isDifferentFromOld =
+    Boolean(oldPassword) &&
+    Boolean(newPassword) &&
+    newPassword !== oldPassword;
+  const isConfirmMatched =
+    Boolean(newPassword) &&
+    Boolean(confirmNewPassword) &&
+    newPassword === confirmNewPassword;
 
   const isValid =
     !oldPasswordError && !newPasswordError && !confirmNewPasswordError;
@@ -85,13 +95,13 @@ export function PasswordTab() {
 
   return (
     <BlurFade>
-      <div className="max-w-2xl overflow-hidden rounded-xl border border-border bg-card">
-        <div className="flex items-start gap-3 border-b border-border p-6">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-primary">
-            <KeyRound className="h-4 w-4" />
+      <div className="max-w-2xl overflow-hidden rounded-xl border border-border bg-card shadow-xs">
+        <div className="flex items-start gap-3.5 border-b border-border p-6">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted text-foreground">
+            <KeyRound className="h-4 w-4" strokeWidth={1.85} />
           </span>
           <div>
-            <h2 className="text-base font-semibold text-foreground">
+            <h2 className="text-base font-semibold tracking-tight text-foreground">
               修改登录密码
             </h2>
             <p className="mt-0.5 text-sm text-muted-foreground">
@@ -156,6 +166,63 @@ export function PasswordTab() {
               }
             />
             <FieldError message={showConfirmError || undefined} />
+          </div>
+
+          {/* Live visual checklist indicators */}
+          <div className="space-y-2 rounded-lg border border-border/70 bg-muted/40 px-3.5 py-3">
+            <div className="flex items-center gap-2 text-xs">
+              <span
+                className={cn(
+                  'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-[color,background-color] duration-150 ease-[var(--ease-out)]',
+                  isDifferentFromOld
+                    ? 'bg-success-soft text-success'
+                    : 'text-muted-foreground/50'
+                )}
+              >
+                {isDifferentFromOld ? (
+                  <Check className="h-3 w-3" strokeWidth={2.5} />
+                ) : (
+                  <Circle className="h-3 w-3" strokeWidth={2} />
+                )}
+              </span>
+              <span
+                className={cn(
+                  'transition-colors duration-150',
+                  isDifferentFromOld
+                    ? 'font-medium text-foreground'
+                    : 'text-muted-foreground'
+                )}
+              >
+                新密码与当前密码不同
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs">
+              <span
+                className={cn(
+                  'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full transition-[color,background-color] duration-150 ease-[var(--ease-out)]',
+                  isConfirmMatched
+                    ? 'bg-success-soft text-success'
+                    : 'text-muted-foreground/50'
+                )}
+              >
+                {isConfirmMatched ? (
+                  <Check className="h-3 w-3" strokeWidth={2.5} />
+                ) : (
+                  <Circle className="h-3 w-3" strokeWidth={2} />
+                )}
+              </span>
+              <span
+                className={cn(
+                  'transition-colors duration-150',
+                  isConfirmMatched
+                    ? 'font-medium text-foreground'
+                    : 'text-muted-foreground'
+                )}
+              >
+                两次输入的新密码一致
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center justify-end border-t border-border pt-5">

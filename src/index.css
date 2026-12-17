@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fafafa;
+  --background: #ffffff;
   --foreground: #09090b;
   --card: #ffffff;
   --card-foreground: #09090b;
@@ -11,20 +11,20 @@
   --popover-foreground: #09090b;
   --sidebar: #f4f4f5;
   --sidebar-foreground: #18181b;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-foreground: #ffffff;
+  --primary: #18181b;
+  --primary-hover: #27272a;
+  --primary-foreground: #fafafa;
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
   --muted: #f4f4f5;
   --muted-foreground: #71717a;
-  --accent: #eff6ff;
-  --accent-foreground: #1d4ed8;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
   --border: #e4e4e7;
   --input: #e4e4e7;
-  --ring: #2563eb;
+  --ring: #18181b;
   --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
+  --destructive-foreground: #fafafa;
   --success: #059669;
   --success-soft: #ecfdf5;
   --warning: #d97706;
@@ -40,30 +40,30 @@
 .dark {
   --background: #09090b;
   --foreground: #fafafa;
-  --card: #111113;
+  --card: #0c0c0f;
   --card-foreground: #fafafa;
-  --popover: #141417;
+  --popover: #111114;
   --popover-foreground: #fafafa;
-  --sidebar: #0d0d10;
+  --sidebar: #050507;
   --sidebar-foreground: #f4f4f5;
-  --primary: #3b82f6;
-  --primary-hover: #2563eb;
-  --primary-foreground: #ffffff;
+  --primary: #fafafa;
+  --primary-hover: #e4e4e7;
+  --primary-foreground: #09090b;
   --secondary: #18181b;
-  --secondary-foreground: #f4f4f5;
+  --secondary-foreground: #fafafa;
   --muted: #18181b;
   --muted-foreground: #a1a1aa;
-  --accent: rgba(59, 130, 246, 0.14);
-  --accent-foreground: #60a5fa;
-  --border: rgba(255, 255, 255, 0.09);
+  --accent: #18181b;
+  --accent-foreground: #fafafa;
+  --border: rgba(255, 255, 255, 0.1);
   --input: rgba(255, 255, 255, 0.12);
-  --ring: #3b82f6;
+  --ring: #d4d4d8;
   --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
+  --destructive-foreground: #fafafa;
   --success: #10b981;
-  --success-soft: rgba(16, 185, 129, 0.14);
+  --success-soft: rgba(16, 185, 129, 0.12);
   --warning: #f59e0b;
-  --warning-soft: rgba(245, 158, 11, 0.14);
+  --warning-soft: rgba(245, 158, 11, 0.12);
 }
 
 @theme inline {
@@ -93,8 +93,8 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Geist", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
@@ -117,7 +117,7 @@
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--primary) 20%, transparent);
+    background-color: color-mix(in srgb, var(--primary) 16%, transparent);
     color: var(--foreground);
   }
 
@@ -152,6 +152,62 @@
 
 .animate-shake {
   animation: shake-x 320ms var(--ease-out);
+}
+
+/* Magic UI keyframes */
+@keyframes shine {
+  0% {
+    background-position: 0% 0%;
+  }
+  50% {
+    background-position: 100% 100%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
+.animate-shine {
+  animation: shine var(--duration, 12s) infinite linear;
+}
+
+@keyframes shiny-text {
+  0%, 90%, 100% {
+    background-position: calc(-100% - var(--shiny-width, 100px)) 0;
+  }
+  30%, 60% {
+    background-position: calc(100% + var(--shiny-width, 100px)) 0;
+  }
+}
+
+.animate-shiny-text {
+  animation: shiny-text 6s infinite var(--ease-out);
+}
+
+@keyframes ripple {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+}
+
+.animate-ripple {
+  animation: ripple var(--duration, 3.2s) ease-out calc(var(--i, 0) * 0.2s) infinite;
+}
+
+@keyframes shimmer-spin {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  35%, 100% {
+    transform: translateX(280%) skewX(-20deg);
+  }
+}
+
+.animate-shimmer-spin {
+  animation: shimmer-spin 4.2s infinite var(--ease-out);
 }
 
 /* Radix Dialog & Popover motion */
@@ -240,7 +296,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-shake {
+  .animate-shake,
+  .animate-shine,
+  .animate-shiny-text,
+  .animate-ripple,
+  .animate-shimmer-spin {
     animation: none;
   }
   .dialog-content[data-state="open"],

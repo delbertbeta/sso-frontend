@@ -19,6 +19,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 export function ProfileTab() {
   const { user, refreshUser } = useAuth();
@@ -110,9 +111,9 @@ export function ProfileTab() {
 
   return (
     <BlurFade>
-      <div className="max-w-2xl overflow-hidden rounded-xl border border-border bg-card">
+      <div className="max-w-2xl overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         {/* Part 1: Avatar header row */}
-        <div className="flex flex-col gap-4 border-b border-border p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <ImageUploadAvatar
               src={user?.face_url}
@@ -122,7 +123,7 @@ export function ProfileTab() {
               fallbackType="user"
             />
             <div className="min-w-0 space-y-0.5">
-              <p className="truncate text-base font-semibold text-foreground">
+              <p className="truncate text-base font-semibold tracking-tight text-foreground">
                 {displayName}
               </p>
               {user?.email ? (
@@ -135,7 +136,14 @@ export function ProfileTab() {
                 </p>
               ) : null}
               {editing && (
-                <p className="text-xs text-primary">
+                <p
+                  className={cn(
+                    'text-xs',
+                    selectedFile
+                      ? 'font-medium text-success'
+                      : 'text-muted-foreground'
+                  )}
+                >
                   {selectedFile
                     ? `已选择新头像：${selectedFile.name}`
                     : '点击头像可更换图片'}
@@ -181,55 +189,65 @@ export function ProfileTab() {
           </div>
         </div>
 
+        <hr className="border-border" />
+
         {/* Part 2: Form fields */}
         <form onSubmit={handleSave} className="space-y-5 p-6">
-          {/* ID (username) - read-only */}
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5">
-              <Label htmlFor="profile-username">ID</Label>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="ID 说明"
-                    className="inline-flex cursor-help items-center text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <Info className="h-3.5 w-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>ID 注册后无法修改</TooltipContent>
-              </Tooltip>
-            </div>
-            <div className="flex items-center gap-2">
-              <Input
-                id="profile-username"
-                value={user?.username ?? ''}
-                readOnly
-                disabled
-                className="font-mono"
-              />
-              {user?.username && (
-                <CopyButton value={user.username} size="icon" />
-              )}
-            </div>
-          </div>
-
-          {/* Email - read-only if present */}
-          {user?.email && (
+          {/* Read-only 2-column grid: ID & Email */}
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-5',
+              user?.email && 'sm:grid-cols-2'
+            )}
+          >
+            {/* ID (username) */}
             <div className="space-y-1.5">
-              <Label htmlFor="profile-email">邮箱地址</Label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <div className="flex items-center gap-1.5">
+                <Label htmlFor="profile-username">ID</Label>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label="ID 说明"
+                      className="inline-flex cursor-help items-center text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      <Info className="h-3.5 w-3.5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>ID 注册后无法修改</TooltipContent>
+                </Tooltip>
+              </div>
+              <div className="flex items-center gap-2">
                 <Input
-                  id="profile-email"
-                  value={user.email}
+                  id="profile-username"
+                  value={user?.username ?? ''}
                   readOnly
                   disabled
-                  className="pl-9"
+                  className="font-mono"
                 />
+                {user?.username && (
+                  <CopyButton value={user.username} size="icon" />
+                )}
               </div>
             </div>
-          )}
+
+            {/* Email - read-only if present */}
+            {user?.email && (
+              <div className="space-y-1.5">
+                <Label htmlFor="profile-email">邮箱</Label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="profile-email"
+                    value={user.email}
+                    readOnly
+                    disabled
+                    className="pl-9"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
 
           {/* Nickname */}
           <div className="space-y-1.5">

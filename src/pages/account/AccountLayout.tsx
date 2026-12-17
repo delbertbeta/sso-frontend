@@ -26,18 +26,18 @@ const ACCOUNT_TABS: TabItem[] = [
 export function AccountLayout() {
   return (
     <div className="space-y-6">
-      <div>
+      <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           账户与安全
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           管理你的个人身份信息、登录凭据与多因素认证保护。
         </p>
       </div>
 
       <RouteTabs items={ACCOUNT_TABS} layoutId="account-tabs" />
 
-      <div className="mt-6">
+      <div>
         <Outlet />
       </div>
     </div>

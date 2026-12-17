@@ -45,23 +45,23 @@ export function AppGeneralTab() {
 
   return (
     <BlurFade yOffset={6} duration={0.2}>
-      <section className="rounded-xl border border-border bg-card p-6">
+      <section className="max-w-2xl rounded-xl border border-border bg-card p-6 shadow-xs">
         <div className="mb-6 space-y-1 border-b border-border/70 pb-4">
-          <h2 className="text-base font-semibold text-foreground">基础配置</h2>
+          <h2 className="text-base font-semibold tracking-tight text-foreground">
+            基础配置
+          </h2>
           <p className="text-sm text-muted-foreground">
             管理应用的基本资料、图标以及允许的 OIDC 认证回调地址。
           </p>
         </div>
 
-        <div className="max-w-2xl">
-          <AppForm
-            initialValues={initialValues}
-            currentIconUrl={app.icon_url}
-            iconRequired={false}
-            submitLabel="保存更改"
-            onSubmit={handleSave}
-          />
-        </div>
+        <AppForm
+          initialValues={initialValues}
+          currentIconUrl={app.icon_url}
+          iconRequired={false}
+          submitLabel="保存更改"
+          onSubmit={handleSave}
+        />
       </section>
     </BlurFade>
   );

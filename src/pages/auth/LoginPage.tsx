@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowLeft, KeyRound, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Fingerprint, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { useAuth } from '@/context/auth-context';
+import { ShimmerButton } from '@/components/magicui/shimmer-button';
 import { Button } from '@/components/ui/button';
 import {
   FieldError,
@@ -12,6 +13,8 @@ import {
   Label,
   PasswordInput,
 } from '@/components/ui/input';
+import { OtpInput } from '@/components/ui/otp-input';
+import { SegmentedTabs } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import {
   beginLogin2faPasskey,
@@ -30,10 +33,17 @@ import type { LastPath } from '$typings/path';
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
+type MfaInputMode = 'totp' | 'recovery';
+
 interface LoginFieldErrors {
   username?: string;
   password?: string;
 }
+
+const MFA_MODE_TABS = [
+  { id: 'totp', label: '6 位动态码' },
+  { id: 'recovery', label: '一次性恢复码' },
+];
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -50,11 +60,13 @@ export function LoginPage() {
   const [mfaStep, setMfaStep] = useState(false);
   const [mfaToken, setMfaToken] = useState('');
   const [mfaMethods, setMfaMethods] = useState<string[]>([]);
+  const [mfaMode, setMfaMode] = useState<MfaInputMode>('totp');
   const [mfaCode, setMfaCode] = useState('');
   const [mfaError, setMfaError] = useState('');
 
   const [passkeyLoading, setPasskeyLoading] = useState(false);
   const passkeySupported = isWebAuthnSupported();
+  const verifyingTotpRef = useRef(false);
 
   const triggerShake = useCallback(() => {
     setShake(false);
@@ -62,9 +74,11 @@ export function LoginPage() {
   }, []);
 
   const resetMfaStep = useCallback(() => {
+    verifyingTotpRef.current = false;
     setMfaStep(false);
     setMfaToken('');
     setMfaMethods([]);
+    setMfaMode('totp');
     setMfaCode('');
     setMfaError('');
   }, []);
@@ -144,6 +158,7 @@ export function LoginPage() {
         if (data?.requires_2fa && data.mfa_token) {
           setMfaToken(data.mfa_token);
           setMfaMethods(data.methods?.length ? data.methods : ['totp']);
+          setMfaMode('totp');
           setMfaCode('');
           setMfaError('');
           setMfaStep(true);
@@ -170,39 +185,58 @@ export function LoginPage() {
     }
   };
 
+  const submitTotpCode = useCallback(
+    async (rawCode: string) => {
+      if (verifyingTotpRef.current) return;
+
+      const code = rawCode.trim();
+      if (!code) {
+        setMfaError(
+          mfaMode === 'totp' ? '请输入 6 位动态码' : '请输入一次性恢复码'
+        );
+        triggerShake();
+        return;
+      }
+
+      if (mfaMode === 'totp' && code.length < 6) {
+        setMfaError('请输入完整的 6 位动态码');
+        triggerShake();
+        return;
+      }
+
+      verifyingTotpRef.current = true;
+      setMfaError('');
+      setSubmitting(true);
+
+      try {
+        const res = await submitLogin2faTotp(mfaToken, code);
+        if (!res.isErr) {
+          toast.success('登录成功');
+          await refreshUser({ silent: true });
+          handleRedirect();
+        } else if (res.response.code === 113) {
+          toast.error('验证会话已过期，请重新输入账号密码');
+          resetMfaStep();
+        } else {
+          const msg = res.response.msg || '验证码错误，请重试';
+          setMfaError(msg);
+          toast.error(msg);
+          triggerShake();
+        }
+      } catch {
+        toast.error('验证失败，请重试');
+        triggerShake();
+      } finally {
+        verifyingTotpRef.current = false;
+        setSubmitting(false);
+      }
+    },
+    [handleRedirect, mfaMode, mfaToken, refreshUser, resetMfaStep, triggerShake]
+  );
+
   const handleVerifyTotp = async (e: FormEvent) => {
     e.preventDefault();
-    const code = mfaCode.trim();
-    if (!code) {
-      setMfaError('请输入验证码或恢复码');
-      triggerShake();
-      return;
-    }
-
-    setMfaError('');
-    setSubmitting(true);
-
-    try {
-      const res = await submitLogin2faTotp(mfaToken, code);
-      if (!res.isErr) {
-        toast.success('登录成功');
-        await refreshUser({ silent: true });
-        handleRedirect();
-      } else if (res.response.code === 113) {
-        toast.error('验证会话已过期，请重新输入账号密码');
-        resetMfaStep();
-      } else {
-        const msg = res.response.msg || '验证码错误，请重试';
-        setMfaError(msg);
-        toast.error(msg);
-        triggerShake();
-      }
-    } catch {
-      toast.error('验证失败，请重试');
-      triggerShake();
-    } finally {
-      setSubmitting(false);
-    }
+    await submitTotpCode(mfaCode);
   };
 
   const handle2faPasskey = async () => {
@@ -307,64 +341,102 @@ export function LoginPage() {
           }
           transition={{ duration: 0.18, ease: EASE_OUT }}
         >
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                <ShieldCheck className="h-4 w-4" strokeWidth={1.85} />
-              </span>
-              <h1 className="text-lg font-semibold tracking-tight text-foreground">
-                两步验证
-              </h1>
+          <div className="mb-5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted text-foreground shadow-xs">
+                  <ShieldCheck className="h-4 w-4" strokeWidth={1.85} />
+                </span>
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+                  两步验证
+                </h1>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={resetMfaStep}
+                disabled={submitting || passkeyLoading}
+                className="-mr-2 gap-1 text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                返回登录
+              </Button>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={resetMfaStep}
-              disabled={submitting || passkeyLoading}
-              className="-mr-2 gap-1 text-muted-foreground hover:text-foreground"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              返回登录
-            </Button>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {mfaMode === 'totp'
+                ? '输入验证器 App 中的 6 位动态码，填满后将自动验证。'
+                : '输入预先保存的一次性恢复码（如 XXXX-XXXX）完成验证。'}
+            </p>
           </div>
 
-          <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-            请输入验证器 App 的 6 位动态码，或使用一次性恢复码完成登录。
-          </p>
-
           {showTotpForm && (
-            <form onSubmit={handleVerifyTotp} noValidate className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="mfa-code" required>
-                  验证码 / 恢复码
-                </Label>
-                <Input
-                  id="mfa-code"
-                  name="code"
-                  value={mfaCode}
-                  onChange={(e) => {
-                    setMfaCode(e.target.value);
-                    if (mfaError) setMfaError('');
-                  }}
-                  placeholder="例如 123456 或 XXXX-XXXX"
-                  autoComplete="one-time-code"
-                  autoFocus
-                  error={Boolean(mfaError)}
-                  className="font-mono tracking-wider"
-                />
-                <FieldError message={mfaError} />
-              </div>
+            <form onSubmit={handleVerifyTotp} noValidate className="space-y-5">
+              <SegmentedTabs
+                items={MFA_MODE_TABS}
+                value={mfaMode}
+                onChange={(id) => {
+                  const next = id as MfaInputMode;
+                  setMfaMode(next);
+                  setMfaCode('');
+                  setMfaError('');
+                }}
+                layoutId="login-mfa-mode"
+                className="flex w-full"
+              />
 
-              <Button
+              {mfaMode === 'totp' ? (
+                <div className="space-y-2">
+                  <Label required>6 位动态码</Label>
+                  <OtpInput
+                    value={mfaCode}
+                    onChange={(val) => {
+                      setMfaCode(val);
+                      if (mfaError) setMfaError('');
+                    }}
+                    length={6}
+                    disabled={submitting || passkeyLoading}
+                    autoFocus
+                    onComplete={(val) => {
+                      void submitTotpCode(val);
+                    }}
+                    className="justify-between"
+                  />
+                  <FieldError message={mfaError} />
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <Label htmlFor="mfa-recovery-code" required>
+                    一次性恢复码
+                  </Label>
+                  <Input
+                    id="mfa-recovery-code"
+                    name="code"
+                    value={mfaCode}
+                    onChange={(e) => {
+                      setMfaCode(e.target.value);
+                      if (mfaError) setMfaError('');
+                    }}
+                    placeholder="XXXX-XXXX"
+                    autoComplete="one-time-code"
+                    autoFocus
+                    disabled={submitting || passkeyLoading}
+                    error={Boolean(mfaError)}
+                    className="h-10 font-mono tracking-wider uppercase"
+                  />
+                  <FieldError message={mfaError} />
+                </div>
+              )}
+
+              <ShimmerButton
                 type="submit"
                 loading={submitting}
                 disabled={passkeyLoading}
                 onAnimationEnd={() => setShake(false)}
-                className={cn('w-full', shake && 'animate-shake')}
+                className={cn('h-10 w-full', shake && 'animate-shake')}
               >
                 验证并登录
-              </Button>
+              </ShimmerButton>
             </form>
           )}
 
@@ -383,9 +455,9 @@ export function LoginPage() {
                 loading={passkeyLoading}
                 disabled={submitting}
                 onClick={handle2faPasskey}
-                className="w-full gap-2"
+                className="h-10 w-full gap-2 shadow-xs hover:bg-accent/70 hover:shadow-sm"
               >
-                <KeyRound className="h-4 w-4" strokeWidth={1.75} />
+                <Fingerprint className="h-4 w-4" strokeWidth={1.75} />
                 使用 Passkey 验证
               </Button>
             </>
@@ -411,12 +483,12 @@ export function LoginPage() {
           }
           transition={{ duration: 0.18, ease: EASE_OUT }}
         >
-          <div className="mb-5">
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+          <div className="mb-6">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               欢迎回来
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              使用你的 PrimeSSO 账号继续
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              使用你的 PrimeSSO 账号登录并管理统一身份
             </p>
           </div>
 
@@ -446,6 +518,7 @@ export function LoginPage() {
                 autoComplete="username"
                 maxLength={24}
                 error={Boolean(fieldErrors.username)}
+                className="h-10"
               />
               <FieldError message={fieldErrors.username} />
             </div>
@@ -470,19 +543,20 @@ export function LoginPage() {
                 placeholder="请输入密码"
                 autoComplete="current-password"
                 error={Boolean(fieldErrors.password)}
+                className="h-10"
               />
               <FieldError message={fieldErrors.password} />
             </div>
 
-            <Button
+            <ShimmerButton
               type="submit"
               loading={submitting}
               disabled={passkeyLoading}
               onAnimationEnd={() => setShake(false)}
-              className={cn('mt-2 w-full', shake && 'animate-shake')}
+              className={cn('mt-2 h-10 w-full', shake && 'animate-shake')}
             >
               登录
-            </Button>
+            </ShimmerButton>
           </form>
 
           {passkeySupported && (
@@ -499,9 +573,9 @@ export function LoginPage() {
                 loading={passkeyLoading}
                 disabled={submitting}
                 onClick={handlePasswordlessPasskey}
-                className="w-full gap-2"
+                className="h-10 w-full gap-2 shadow-xs hover:bg-accent/70 hover:shadow-sm"
               >
-                <KeyRound className="h-4 w-4" strokeWidth={1.75} />
+                <Fingerprint className="h-4 w-4" strokeWidth={1.75} />
                 使用 Passkey 一键登录
               </Button>
             </>

@@ -1,6 +1,12 @@
-import { useEffect, useId, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Plus, X } from 'lucide-react';
+import { Link2, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { uploadImageFile } from '$utils/image';
 import { ImageUploadAvatar } from '@/components/ui/avatar';
@@ -248,9 +254,14 @@ export function AppForm({
         </div>
 
         <div className="min-w-0 flex-1 space-y-1.5">
-          <Label htmlFor={nameId} required>
-            应用名称
-          </Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor={nameId} required>
+              应用名称
+            </Label>
+            <span className="text-[11px] tabular-nums text-muted-foreground">
+              {name.length} / 24
+            </span>
+          </div>
           <Input
             id={nameId}
             value={name}
@@ -263,12 +274,7 @@ export function AppForm({
               if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
             }}
           />
-          <div className="flex items-center justify-between gap-2">
-            <FieldError message={errors.name} className="mt-0" />
-            <span className="ml-auto text-[11px] tabular-nums text-muted-foreground">
-              {name.length} / 24
-            </span>
-          </div>
+          <FieldError message={errors.name} />
         </div>
       </div>
 
@@ -285,6 +291,7 @@ export function AppForm({
           disabled={submitting}
           maxLength={200}
           placeholder="https://app.example.com"
+          className="font-mono text-xs"
           error={Boolean(errors.homepage_url)}
           onChange={(e) => {
             setHomepageUrl(e.target.value);
@@ -329,13 +336,20 @@ export function AppForm({
       </div>
 
       <div className="space-y-2">
-        <div className="space-y-0.5">
-          <Label htmlFor={redirectUriId} required>
-            认证回调 URL
-          </Label>
-          <p className="text-xs text-muted-foreground">
-            支持配置多个回调地址，输入后点击添加或按 Enter 键确认。
-          </p>
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="space-y-0.5">
+            <Label htmlFor={redirectUriId} required>
+              认证回调 URL
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              支持配置多个回调地址，输入后点击添加或按 Enter 键确认。
+            </p>
+          </div>
+          {redirectUris.length > 0 && (
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+              已添加 {redirectUris.length} 个
+            </span>
+          )}
         </div>
 
         <div className="flex gap-2">
@@ -356,7 +370,7 @@ export function AppForm({
           />
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             disabled={submitting}
             onClick={handleAddUri}
             className="shrink-0"
@@ -369,26 +383,36 @@ export function AppForm({
         <FieldError message={uriInputError || errors.redirect_uris} />
 
         {redirectUris.length > 0 && (
-          <ul className="space-y-1.5 pt-1" aria-label="已添加的认证回调 URL">
+          <ul
+            className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-muted/30"
+            aria-label="已添加的认证回调 URL"
+          >
             <AnimatePresence initial={false}>
               {redirectUris.map((uri) => (
                 <motion.li
                   key={uri}
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
+                  initial={{ opacity: 0, scale: 0.98, y: -2 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted/50 px-3 py-1.5"
+                  className="flex items-center justify-between gap-2.5 px-3 py-2 transition-colors hover:bg-muted/60"
                 >
-                  <code className="min-w-0 truncate font-mono text-xs text-foreground">
-                    {uri}
-                  </code>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <Link2
+                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                    <code className="min-w-0 truncate font-mono text-xs text-foreground">
+                      {uri}
+                    </code>
+                  </div>
                   <button
                     type="button"
                     disabled={submitting}
                     onClick={() => handleRemoveUri(uri)}
                     aria-label={`移除回调地址 ${uri}`}
-                    className="pressable inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-destructive disabled:pointer-events-none disabled:opacity-50"
+                    className="pressable inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none disabled:opacity-50"
                   >
                     <X className="h-3.5 w-3.5" strokeWidth={1.75} />
                   </button>

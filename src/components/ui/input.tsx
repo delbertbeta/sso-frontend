@@ -3,7 +3,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const fieldBaseClass =
-  'w-full rounded-lg border border-input bg-card text-sm text-foreground placeholder:text-muted-foreground/75 transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:bg-muted/60 disabled:text-muted-foreground';
+  'w-full rounded-lg border border-input bg-transparent dark:bg-input/30 text-sm text-foreground shadow-xs placeholder:text-muted-foreground/75 transition-[border-color,box-shadow,background-color] duration-150 focus-visible:outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/15 disabled:cursor-not-allowed disabled:bg-muted/60 disabled:text-muted-foreground disabled:opacity-60';
 
 const fieldErrorClass =
   'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20';
@@ -52,7 +52,7 @@ export function PasswordInput({
         disabled={disabled}
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? '隐藏密码' : '显示密码'}
-        className="pressable absolute top-1/2 right-1.5 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
+        className="pressable absolute top-1/2 right-1.5 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
       >
         {visible ? (
           <EyeOff className="h-4 w-4" strokeWidth={1.75} />

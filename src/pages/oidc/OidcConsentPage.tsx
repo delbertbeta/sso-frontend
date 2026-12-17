@@ -1,23 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  AlertCircle,
-  ArrowLeftRight,
-  Check,
-  ExternalLink,
-  ShieldCheck,
-} from 'lucide-react';
+import { AlertCircle, Check, ExternalLink, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { useAuth } from '@/context/auth-context';
-import { DotPattern } from '@/components/magicui/dot-pattern';
-import { BorderBeam } from '@/components/magicui/border-beam';
-import { BlurFade } from '@/components/magicui/blur-fade';
+import { AnimatedBeam } from '@/components/magicui/animated-beam';
+import { AnimatedGridPattern } from '@/components/magicui/animated-grid-pattern';
 import { AnimatedThemeToggler } from '@/components/magicui/animated-theme-toggler';
+import { BlurFade } from '@/components/magicui/blur-fade';
+import { ShineBorder } from '@/components/magicui/shine-border';
+import { ShimmerButton } from '@/components/magicui/shimmer-button';
+import { UserAvatar } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { UserAvatar } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   authorizeOidc,
@@ -45,6 +41,10 @@ export function OidcConsentPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  const handshakeRef = useRef<HTMLDivElement>(null);
+  const appNodeRef = useRef<HTMLDivElement>(null);
+  const ssoNodeRef = useRef<HTMLDivElement>(null);
 
   const params = useMemo(
     () => ({
@@ -179,10 +179,10 @@ export function OidcConsentPage() {
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
-      <DotPattern
-        width={22}
-        height={22}
-        cr={1}
+      <AnimatedGridPattern
+        numSquares={24}
+        maxOpacity={0.09}
+        duration={4}
         className="[mask-image:radial-gradient(660px_circle_at_center,white,transparent)]"
       />
 
@@ -193,16 +193,20 @@ export function OidcConsentPage() {
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-6">
         <BlurFade className="w-full max-w-[440px]">
-          <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.08)] sm:p-7 dark:shadow-[0_1px_2px_rgba(0,0,0,0.35),0_18px_42px_-12px_rgba(0,0,0,0.5)]">
-            <BorderBeam duration={10} size={80} />
+          <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-lg sm:p-7">
+            <ShineBorder
+              borderWidth={1}
+              duration={12}
+              shineColor={['#a1a1aa', '#52525b', '#e4e4e7']}
+            />
 
             {loading ? (
               <div className="space-y-6">
                 <div className="flex flex-col items-center gap-4">
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="h-12 w-12 rounded-xl" />
-                    <Skeleton className="h-4 w-8 rounded-full" />
-                    <Skeleton className="h-12 w-12 rounded-xl" />
+                  <div className="flex w-full max-w-[240px] items-center justify-between">
+                    <Skeleton className="h-14 w-14 rounded-2xl" />
+                    <Skeleton className="h-2 w-20 rounded-full" />
+                    <Skeleton className="h-14 w-14 rounded-2xl" />
                   </div>
                   <div className="flex flex-col items-center gap-2">
                     <Skeleton className="h-5 w-40" />
@@ -223,7 +227,7 @@ export function OidcConsentPage() {
               </div>
             ) : errorMsg ? (
               <div className="flex flex-col items-center py-4 text-center">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-destructive/20 bg-destructive/10 text-destructive">
                   <AlertCircle className="h-6 w-6" strokeWidth={1.75} />
                 </div>
                 <h1 className="text-lg font-semibold tracking-tight text-foreground">
@@ -243,31 +247,59 @@ export function OidcConsentPage() {
               </div>
             ) : app ? (
               <div>
-                {/* Visual handshake header */}
+                {/* Signature Handshake Visual */}
                 <div className="flex flex-col items-center text-center">
-                  <div className="flex items-center gap-3">
-                    <UserAvatar
-                      src={app.icon_url}
-                      name={app.name}
-                      size="lg"
-                      className="rounded-xl border border-border shadow-xs"
-                    />
-                    <div className="flex items-center gap-1 text-muted-foreground">
-                      <span className="h-px w-4 border-t border-dashed border-border" />
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full border border-border bg-muted/60">
-                        <ArrowLeftRight
-                          className="h-3 w-3"
-                          strokeWidth={1.85}
-                        />
-                      </span>
-                      <span className="h-px w-4 border-t border-dashed border-border" />
+                  <div
+                    ref={handshakeRef}
+                    className="relative flex w-full max-w-[256px] items-center justify-between py-2"
+                  >
+                    <div
+                      ref={appNodeRef}
+                      className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-card p-1 shadow-xs"
+                    >
+                      <UserAvatar
+                        src={app.icon_url}
+                        name={app.name}
+                        size="lg"
+                        className="h-12 w-12 rounded-xl"
+                      />
                     </div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-primary/25 bg-accent text-primary shadow-xs">
+
+                    <div
+                      ref={ssoNodeRef}
+                      className="relative z-10 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-foreground text-background shadow-xs"
+                    >
                       <ShieldCheck className="h-6 w-6" strokeWidth={1.85} />
                     </div>
+
+                    <AnimatedBeam
+                      containerRef={handshakeRef}
+                      fromRef={appNodeRef}
+                      toRef={ssoNodeRef}
+                      curvature={-28}
+                      duration={2.8}
+                      delay={0}
+                      pathColor="#71717a"
+                      pathOpacity={0.22}
+                      gradientStartColor="#10b981"
+                      gradientStopColor="#a1a1aa"
+                    />
+                    <AnimatedBeam
+                      containerRef={handshakeRef}
+                      fromRef={appNodeRef}
+                      toRef={ssoNodeRef}
+                      curvature={28}
+                      reverse
+                      duration={2.8}
+                      delay={0.5}
+                      pathColor="#71717a"
+                      pathOpacity={0.22}
+                      gradientStartColor="#a1a1aa"
+                      gradientStopColor="#10b981"
+                    />
                   </div>
 
-                  <h1 className="mt-4 text-lg font-semibold tracking-tight text-foreground">
+                  <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground">
                     {app.name}
                   </h1>
                   <p className="mt-1 text-sm text-muted-foreground">
@@ -275,7 +307,7 @@ export function OidcConsentPage() {
                   </p>
 
                   {user && (
-                    <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-muted/45 py-1 pl-1 pr-3 text-xs">
+                    <div className="mt-3.5 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-muted/50 py-1 pl-1 pr-3 text-xs shadow-xs">
                       <UserAvatar
                         src={user.face_url}
                         name={user.nickname || user.username}
@@ -285,7 +317,7 @@ export function OidcConsentPage() {
                       <span className="truncate font-medium text-foreground">
                         {user.nickname || user.username}
                       </span>
-                      <span className="truncate text-muted-foreground">
+                      <span className="truncate font-mono text-[11px] text-muted-foreground">
                         @{user.username}
                       </span>
                     </div>
@@ -319,38 +351,43 @@ export function OidcConsentPage() {
                 </div>
 
                 {/* Structured permission checklist */}
-                <div className="mt-6 rounded-xl border border-border bg-muted/35 p-4">
-                  <p className="mb-3 text-xs font-medium text-muted-foreground">
-                    此应用请求以下权限
-                  </p>
-                  <ul className="space-y-2.5">
-                    {scopes.map((scope) => {
+                <div className="mt-6 rounded-xl border border-border bg-muted/30">
+                  <div className="border-b border-border/70 px-4 py-2.5">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      此应用请求以下权限
+                    </p>
+                  </div>
+                  <ul className="divide-y divide-border/60">
+                    {scopes.map((scope, index) => {
                       const meta = SCOPE_DESCRIPTIONS[scope];
                       return (
-                        <li
-                          key={scope}
-                          className="flex items-start gap-2.5 text-left"
-                        >
-                          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
-                            <Check className="h-3 w-3" strokeWidth={2.4} />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-medium text-foreground">
-                                {meta?.title ?? scope}
-                              </span>
-                              {meta && (
-                                <span className="font-mono text-[11px] text-muted-foreground">
-                                  {scope}
+                        <li key={scope}>
+                          <BlurFade
+                            delay={0.04 + index * 0.05}
+                            yOffset={6}
+                            className="flex items-start gap-2.5 px-4 py-3 text-left"
+                          >
+                            <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                              <Check className="h-2.5 w-2.5" strokeWidth={2.5} />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm font-medium text-foreground">
+                                  {meta?.title ?? scope}
                                 </span>
+                                {meta && (
+                                  <span className="font-mono text-[11px] text-muted-foreground">
+                                    {scope}
+                                  </span>
+                                )}
+                              </div>
+                              {meta?.description && (
+                                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                                  {meta.description}
+                                </p>
                               )}
                             </div>
-                            {meta?.description && (
-                              <p className="mt-0.5 text-xs text-muted-foreground">
-                                {meta.description}
-                              </p>
-                            )}
-                          </div>
+                          </BlurFade>
                         </li>
                       );
                     })}
@@ -364,18 +401,18 @@ export function OidcConsentPage() {
                     variant="outline"
                     disabled={submitting}
                     onClick={handleDeny}
-                    className="flex-1"
+                    className="h-10 flex-1 shadow-xs"
                   >
                     拒绝
                   </Button>
-                  <Button
+                  <ShimmerButton
                     type="button"
                     loading={submitting}
                     onClick={handleConsent}
-                    className="flex-1"
+                    className="h-10 flex-1"
                   >
                     同意授权
-                  </Button>
+                  </ShimmerButton>
                 </div>
 
                 {redirectHost && (

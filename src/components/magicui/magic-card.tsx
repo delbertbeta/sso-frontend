@@ -19,7 +19,7 @@ export function MagicCard({
   children,
   className,
   gradientSize = 220,
-  gradientColor = 'rgba(37, 99, 235, 0.08)',
+  gradientColor = 'rgba(113, 113, 122, 0.10)',
   gradientOpacity = 1,
 }: MagicCardProps) {
   const mouseX = useMotionValue(-gradientSize);
@@ -51,7 +51,7 @@ export function MagicCard({
       onPointerMove={handlePointerMove}
       onPointerLeave={reset}
       className={cn(
-        'group relative overflow-hidden rounded-xl border border-border bg-card text-card-foreground transition-[border-color,box-shadow] duration-200 hover:border-foreground/15',
+        'group relative overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-foreground/20 dark:hover:border-white/20',
         className
       )}
     >

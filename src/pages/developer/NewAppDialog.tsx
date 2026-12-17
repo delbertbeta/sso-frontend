@@ -52,7 +52,7 @@ export function NewAppDialog({
         preventOutsideClose={true}
         className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
       >
-        <DialogHeader className="mb-5">
+        <DialogHeader className="mb-5 border-b border-border/70 pb-4">
           <DialogTitle>新建应用</DialogTitle>
           <DialogDescription>
             注册一个新的 OIDC 客户端应用以接入 PrimeSSO 统一身份认证。

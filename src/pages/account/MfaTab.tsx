@@ -26,7 +26,8 @@ import {
 } from '$api/request';
 import { createPasskeyCredential, isWebAuthnSupported } from '$utils/webauthn';
 import { BlurFade } from '@/components/magicui/blur-fade';
-import { BorderBeam } from '@/components/magicui/border-beam';
+import { Ripple } from '@/components/magicui/ripple';
+import { ShineBorder } from '@/components/magicui/shine-border';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/copy-button';
@@ -39,6 +40,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { FieldError, Input, Label } from '@/components/ui/input';
+import { OtpInput } from '@/components/ui/otp-input';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type TotpVerifyMode = 'regenerate' | 'disable';
@@ -128,9 +130,9 @@ export function MfaTab() {
     }
   };
 
-  const handleConfirmTotp = async (e: FormEvent) => {
-    e.preventDefault();
-    const cleaned = setupCode.trim();
+  const submitConfirmTotp = async (code: string) => {
+    if (confirmingTotp) return;
+    const cleaned = code.trim();
     if (!/^\d{6}$/.test(cleaned)) {
       setSetupError('请输入 6 位数字验证码');
       return;
@@ -158,6 +160,11 @@ export function MfaTab() {
     }
   };
 
+  const handleConfirmTotp = async (e: FormEvent) => {
+    e.preventDefault();
+    await submitConfirmTotp(setupCode);
+  };
+
   const openVerifyDialog = (mode: TotpVerifyMode) => {
     setVerifyMode(mode);
     setVerifyCode('');
@@ -165,9 +172,9 @@ export function MfaTab() {
     setVerifyOpen(true);
   };
 
-  const handleVerifyAction = async (e: FormEvent) => {
-    e.preventDefault();
-    const cleaned = verifyCode.trim();
+  const submitVerifyAction = async (code: string) => {
+    if (verifying) return;
+    const cleaned = code.trim();
     if (!/^\d{6}$/.test(cleaned)) {
       setVerifyError('请输入 6 位数字验证码');
       return;
@@ -205,6 +212,11 @@ export function MfaTab() {
     }
   };
 
+  const handleVerifyAction = async (e: FormEvent) => {
+    e.preventDefault();
+    await submitVerifyAction(verifyCode);
+  };
+
   const handleCopyAllRecoveryCodes = async () => {
     try {
       await navigator.clipboard.writeText(recoveryCodes.join('\n'));
@@ -214,6 +226,11 @@ export function MfaTab() {
     } catch {
       toast.error('复制失败，请手动选中复制');
     }
+  };
+
+  const openAddPasskeyDialog = () => {
+    setPasskeyName('My Passkey');
+    setAddPasskeyOpen(true);
   };
 
   const handleAddPasskey = async (e: FormEvent) => {
@@ -279,7 +296,7 @@ export function MfaTab() {
   if (loading) {
     return (
       <div className="max-w-3xl space-y-6">
-        <div className="rounded-xl border border-border bg-card p-6">
+        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
           <div className="flex items-center justify-between">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-5 w-16 rounded-full" />
@@ -287,7 +304,7 @@ export function MfaTab() {
           <Skeleton className="mt-3 h-4 w-3/4" />
           <Skeleton className="mt-5 h-9 w-28 rounded-lg" />
         </div>
-        <div className="rounded-xl border border-border bg-card p-6">
+        <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
           <div className="flex items-center justify-between">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-9 w-28 rounded-lg" />
@@ -308,22 +325,22 @@ export function MfaTab() {
   return (
     <BlurFade className="max-w-3xl space-y-6">
       {/* Section 1: TOTP Authenticator */}
-      <section className="overflow-hidden rounded-xl border border-border bg-card">
+      <section className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-start gap-3.5">
             <span
               className={
                 totpEnabled
                   ? 'mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-success-soft text-success'
-                  : 'mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-primary'
+                  : 'mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted text-foreground'
               }
             >
-              <ShieldCheck className="h-5 w-5" />
+              <ShieldCheck className="h-5 w-5" strokeWidth={1.85} />
             </span>
 
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-semibold text-foreground">
+                <h2 className="text-base font-semibold tracking-tight text-foreground">
                   身份验证器 (TOTP)
                 </h2>
                 <Badge variant={totpEnabled ? 'success' : 'warning'}>
@@ -389,16 +406,29 @@ export function MfaTab() {
       </section>
 
       {/* Section 2: Passkey */}
-      <section className="overflow-hidden rounded-xl border border-border bg-card">
+      <section className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
         <div className="flex flex-col gap-4 border-b border-border p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-start gap-3.5">
-            <span className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted/60 text-primary">
-              <Fingerprint className="h-5 w-5" />
+            <span
+              className={
+                passkeys.length > 0
+                  ? 'mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-success-soft text-success'
+                  : 'mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted text-foreground'
+              }
+            >
+              <Fingerprint className="h-5 w-5" strokeWidth={1.85} />
             </span>
             <div className="min-w-0 space-y-1">
-              <h2 className="text-base font-semibold text-foreground">
-                Passkey（通行密钥）
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-semibold tracking-tight text-foreground">
+                  Passkey（通行密钥）
+                </h2>
+                {passkeys.length > 0 && (
+                  <Badge variant="success" className="tabular-nums">
+                    已绑定 {passkeys.length} 个
+                  </Badge>
+                )}
+              </div>
               <p className="text-sm text-muted-foreground">
                 使用 Touch ID、面容识别或硬件安全密钥实现防钓鱼的无密码登录与二次验证。
               </p>
@@ -409,11 +439,9 @@ export function MfaTab() {
             {webAuthnSupported ? (
               <Button
                 type="button"
+                variant={passkeys.length > 0 ? 'outline' : 'default'}
                 size="sm"
-                onClick={() => {
-                  setPasskeyName('My Passkey');
-                  setAddPasskeyOpen(true);
-                }}
+                onClick={openAddPasskeyDialog}
               >
                 <Plus className="h-4 w-4" />
                 <span>添加 Passkey</span>
@@ -425,16 +453,35 @@ export function MfaTab() {
         </div>
 
         {passkeys.length === 0 ? (
-          <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-muted/50 text-muted-foreground">
-              <Fingerprint className="h-5 w-5" />
+          <div className="relative flex flex-col items-center justify-center overflow-hidden px-6 pt-4 pb-10 text-center">
+            <div className="relative flex h-44 w-full max-w-xs items-center justify-center">
+              <Ripple
+                mainCircleSize={64}
+                mainCircleOpacity={0.22}
+                numCircles={4}
+              />
+              <div className="relative z-10 inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-card text-foreground shadow-xs">
+                <Fingerprint className="h-5 w-5" strokeWidth={1.85} />
+              </div>
             </div>
-            <p className="mt-3 text-sm font-medium text-foreground">
+            <p className="relative z-10 -mt-2 text-sm font-semibold text-foreground">
               尚未添加任何 Passkey
             </p>
-            <p className="mt-1 max-w-md text-xs leading-relaxed text-muted-foreground">
+            <p className="relative z-10 mt-1.5 max-w-md text-xs leading-relaxed text-muted-foreground">
               Passkey 基于公钥加密标准，密钥仅保存在你的设备或密码管理器中，不仅能一键快速登录，还能有效抵御钓鱼网站攻击。
             </p>
+            {webAuthnSupported && (
+              <div className="relative z-10 mt-5">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={openAddPasskeyDialog}
+                >
+                  <Fingerprint className="h-4 w-4" />
+                  <span>立即添加 Passkey</span>
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           <ul className="divide-y divide-border">
@@ -444,11 +491,11 @@ export function MfaTab() {
               return (
                 <li
                   key={pk.id}
-                  className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 px-6 py-4 transition-colors hover:bg-muted/35 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                      <Fingerprint className="h-4 w-4" />
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted text-foreground">
+                      <Fingerprint className="h-4 w-4" strokeWidth={1.85} />
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-foreground">
@@ -525,18 +572,18 @@ export function MfaTab() {
           </DialogHeader>
 
           {setupState && (
-            <form onSubmit={handleConfirmTotp} className="mt-4 space-y-4">
-              <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-muted/40 p-4">
-                <div className="rounded-lg bg-white p-2 shadow-xs">
+            <form onSubmit={handleConfirmTotp} className="mt-4 space-y-5">
+              <div className="flex flex-col items-center gap-3.5 rounded-xl border border-border bg-muted/40 p-4">
+                <div className="rounded-xl border border-border/80 bg-white p-3 shadow-xs">
                   <img
                     src={setupState.qrDataUrl}
                     alt="TOTP 二维码"
-                    width={200}
-                    height={200}
-                    className="block h-[200px] w-[200px]"
+                    width={192}
+                    height={192}
+                    className="block h-[192px] w-[192px]"
                   />
                 </div>
-                <div className="flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2">
+                <div className="flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 py-2 shadow-xs">
                   <div className="min-w-0">
                     <p className="text-[11px] text-muted-foreground">
                       手动配置密钥
@@ -549,27 +596,28 @@ export function MfaTab() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="totp-setup-code" required>
+              <div className="space-y-2 text-center">
+                <Label required className="justify-center">
                   6 位动态验证码
                 </Label>
-                <Input
-                  id="totp-setup-code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  placeholder="000000"
-                  value={setupCode}
-                  error={Boolean(setupError)}
-                  disabled={confirmingTotp}
-                  className="text-center font-mono text-base tracking-[0.35em] tabular-nums"
-                  onChange={(e) => {
-                    const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
-                    setSetupCode(digits);
-                    if (setupError) setSetupError('');
-                  }}
+                <div className="flex justify-center">
+                  <OtpInput
+                    value={setupCode}
+                    onChange={(val) => {
+                      setSetupCode(val);
+                      if (setupError) setSetupError('');
+                    }}
+                    disabled={confirmingTotp}
+                    autoFocus
+                    onComplete={(val) => {
+                      void submitConfirmTotp(val);
+                    }}
+                  />
+                </div>
+                <FieldError
+                  message={setupError}
+                  className="justify-center text-center"
                 />
-                <FieldError message={setupError} />
               </div>
 
               <DialogFooter>
@@ -613,28 +661,36 @@ export function MfaTab() {
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleVerifyAction} className="mt-4 space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="totp-verify-code" required>
+          <form onSubmit={handleVerifyAction} className="mt-4 space-y-5">
+            <div className="space-y-2 text-center">
+              <Label required className="justify-center">
                 6 位动态验证码
               </Label>
-              <Input
-                id="totp-verify-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                placeholder="000000"
-                value={verifyCode}
-                error={Boolean(verifyError)}
-                disabled={verifying}
-                className="text-center font-mono text-base tracking-[0.35em] tabular-nums"
-                onChange={(e) => {
-                  const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
-                  setVerifyCode(digits);
-                  if (verifyError) setVerifyError('');
-                }}
+              <div className="flex justify-center">
+                <OtpInput
+                  value={verifyCode}
+                  onChange={(val) => {
+                    setVerifyCode(val);
+                    if (verifyError) setVerifyError('');
+                  }}
+                  disabled={verifying}
+                  autoFocus
+                  onComplete={
+                    verifyMode === 'regenerate'
+                      ? (val) => {
+                          void submitVerifyAction(val);
+                        }
+                      : undefined
+                  }
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                输入身份验证器当前显示的 6 位数字验证码（支持直接粘贴）
+              </p>
+              <FieldError
+                message={verifyError}
+                className="justify-center text-center"
               />
-              <FieldError message={verifyError} />
             </div>
 
             <DialogFooter>
@@ -672,12 +728,16 @@ export function MfaTab() {
           </DialogHeader>
 
           <div className="relative mt-4 overflow-hidden rounded-xl border border-border bg-muted/40 p-4">
-            <BorderBeam size={84} duration={9} />
-            <div className="grid grid-cols-2 gap-2.5">
+            <ShineBorder
+              borderWidth={1.5}
+              duration={10}
+              shineColor={['#a1a1aa', '#27272a', '#d4d4d8']}
+            />
+            <div className="relative z-10 grid grid-cols-2 gap-2.5">
               {recoveryCodes.map((code) => (
                 <div
                   key={code}
-                  className="rounded-lg border border-border bg-card px-3 py-2 text-center font-mono text-sm font-medium tracking-wider tabular-nums text-foreground select-all"
+                  className="rounded-lg border border-border bg-card px-3 py-2 text-center font-mono text-sm font-medium tracking-wider tabular-nums text-foreground shadow-xs select-all"
                 >
                   {code}
                 </div>
