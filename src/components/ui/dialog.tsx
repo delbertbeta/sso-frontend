@@ -24,7 +24,7 @@ export function DialogContent({
 }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="dialog-overlay fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px]" />
+      <DialogPrimitive.Overlay className="dialog-overlay fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] data-[state=closed]:pointer-events-none" />
       <DialogPrimitive.Content
         onPointerDownOutside={(e) => {
           if (preventOutsideClose) e.preventDefault();
@@ -35,7 +35,7 @@ export function DialogContent({
           onInteractOutside?.(e);
         }}
         className={cn(
-          'dialog-content fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xl max-h-[calc(100dvh-2rem)] focus:outline-none',
+          'dialog-content fixed top-1/2 left-1/2 z-[51] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xl max-h-[calc(100dvh-2rem)] focus:outline-none',
           className
         )}
         {...props}

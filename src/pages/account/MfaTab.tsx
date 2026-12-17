@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import dayjs from 'dayjs';
 import QRCode from 'qrcode';
 import {
@@ -27,7 +27,6 @@ import {
 import { createPasskeyCredential, isWebAuthnSupported } from '$utils/webauthn';
 import { BlurFade } from '@/components/magicui/blur-fade';
 import { Ripple } from '@/components/magicui/ripple';
-import { ShineBorder } from '@/components/magicui/shine-border';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CopyButton } from '@/components/ui/copy-button';
@@ -73,6 +72,28 @@ export function MfaTab() {
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
   const [recoveryOpen, setRecoveryOpen] = useState(false);
   const [copiedAll, setCopiedAll] = useState(false);
+  const recoveryTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (recoveryTimerRef.current !== null) {
+        window.clearTimeout(recoveryTimerRef.current);
+      }
+    };
+  }, []);
+
+  const openRecoveryDialogAfterClose = (codes: string[]) => {
+    setRecoveryCodes(codes);
+    setCopiedAll(false);
+    if (recoveryTimerRef.current !== null) {
+      window.clearTimeout(recoveryTimerRef.current);
+    }
+    // Wait for the previous Radix Dialog exit animation (150ms) so overlays & focus scopes never overlap
+    recoveryTimerRef.current = window.setTimeout(() => {
+      recoveryTimerRef.current = null;
+      setRecoveryOpen(true);
+    }, 220);
+  };
 
   // Passkey dialogs & inline delete
   const webAuthnSupported = isWebAuthnSupported();
@@ -148,9 +169,7 @@ export function MfaTab() {
       }
       setSetupOpen(false);
       setSetupCode('');
-      setRecoveryCodes(res.response.data.recovery_codes);
-      setCopiedAll(false);
-      setRecoveryOpen(true);
+      openRecoveryDialogAfterClose(res.response.data.recovery_codes);
       toast.success('已开启两步验证 (TOTP)');
       await loadMfa(true);
     } catch {
@@ -190,9 +209,7 @@ export function MfaTab() {
           return;
         }
         setVerifyOpen(false);
-        setRecoveryCodes(res.response.data.recovery_codes);
-        setCopiedAll(false);
-        setRecoveryOpen(true);
+        openRecoveryDialogAfterClose(res.response.data.recovery_codes);
         toast.success('一次性恢复码已重置');
         await loadMfa(true);
       } else {
@@ -727,13 +744,8 @@ export function MfaTab() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="relative mt-4 overflow-hidden rounded-xl border border-border bg-muted/40 p-4">
-            <ShineBorder
-              borderWidth={1.5}
-              duration={10}
-              shineColor={['#a1a1aa', '#27272a', '#d4d4d8']}
-            />
-            <div className="relative z-10 grid grid-cols-2 gap-2.5">
+          <div className="mt-4 rounded-xl border border-border bg-muted/40 p-4">
+            <div className="grid grid-cols-2 gap-2.5">
               {recoveryCodes.map((code) => (
                 <div
                   key={code}
